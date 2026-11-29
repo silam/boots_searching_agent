@@ -1,8 +1,10 @@
 
 from abc import ABC, abstractmethod
 from pathlib import Path
+import sys
 from typing import Any
 
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 
 # Base class for all loaders. Defines the interface that all loaders must implement.
@@ -30,7 +32,7 @@ class JsonCatalogLoader(BaseLoader):
             return json.load(f)
 
 
-def loaded_for(path_or_url: str | Path) -> BaseLoader:
+def loader_for(path_or_url: str | Path) -> BaseLoader:
     
     from pathlib import Path
 
