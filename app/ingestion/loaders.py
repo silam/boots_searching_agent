@@ -1,5 +1,6 @@
 
 from abc import ABC, abstractmethod
+import json
 from pathlib import Path
 import sys
 from typing import Any
@@ -23,13 +24,16 @@ class BaseLoader(ABC):
 
 
 class JsonCatalogLoader(BaseLoader):
-    def __init__(self, file_path: str):
-        self.file_path = file_path
+    """Loads a JSON array of product records."""
 
-    def load(self, data: Any = None) -> list[dict[str, Any]]:
-        import json
-        with open(self.file_path, "r") as f:
-            return json.load(f)
+    def __init__(self, path: Path):
+        self.path = Path(path)
+
+    def load(self) -> list[dict[str, Any]]:
+        data = json.loads(self.path.read_text(encoding="utf-8"))
+        if not isinstance(data, list):
+            raise ValueError(f"{self.path} must contain a JSON array")
+        return data
 
 
 def loader_for(path_or_url: str | Path) -> BaseLoader:

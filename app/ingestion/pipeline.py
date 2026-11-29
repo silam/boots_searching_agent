@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import sys
+
 from app.ingestion.loaders import loader_for
 from app.core.models import Boot, Chunk
 
@@ -13,9 +14,12 @@ def transform(source: str | Path | None = None) -> tuple[list[Boot], list[Chunk]
    
 
     raw = loader_for(source).load()
-
+    print(raw)
+    # Transform raw data into Boot instances
+    # Transform raw data into Chunk instances
     boots = [Boot(**b) for b in raw]
-    chunks = [Chunk(**c) for b in boots for c in b.chunks]
+    chunks=[]
+
     return boots, chunks
 
 
