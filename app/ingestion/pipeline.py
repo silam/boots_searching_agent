@@ -1,11 +1,17 @@
-
+import json
 from pathlib import Path
 import sys
 
+from qdrant_client import models
+from app.retrieval.qdrant_store import QdrantStore
+from typing import Any
+
 from app.ingestion.loaders import loader_for
 from app.ingestion.chunking import chunk_boot
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.models import Boot, Chunk
+from app.embedding.base import ImageEmbedder, TextEmbedder
+
 
 # Add the parent directory to the system path to allow imports from the app package
 # This ensures that the app package can be found even when running this script directly.    
@@ -28,3 +34,26 @@ def transform(source: str | Path | None = None) -> tuple[list[Boot], list[Chunk]
     
     return boots, chunks
 
+
+
+def index(settings: Settings, store: QdrantStore, text_emb: TextEmbedder, img_emb: ImageEmbedder,
+          boots: list[Boot], chunks: list[Chunk], recreate: bool = False) -> None:
+    
+    """LOAD step: embed and upsert into Qdrant."""
+
+    catalog = {b.id: b for b in boots}
+    store.ensure_db_collections(text_emb.dim, img_emb.dim, recreate=recreate)
+    vectors = text_emb.embed_texts([c.text for c in chunks])
+
+    # print(f"{vectors}")
+    #     [[-0.11903843  0.0325057   0.02893499 ... -0.11590084  0.01579649
+    #    0.02213233]
+    #  [-0.08631092  0.05570586  0.05205665 ... -0.08783209  0.08814284
+    #    0.02146559]
+    #  [-0.05666796 -0.07204073  0.07055373 ... -0.16583885 -0.03575443
+    #    0.07305083]
+
+
+    store.upsert_chunks(chunks, vectors, catalog)
+
+    print(f"Indexed {len(chunks)} chunks.")

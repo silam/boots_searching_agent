@@ -16,6 +16,13 @@ class Settings():
         self.clip_model = "ViT-B-32"
         self.clip_pretrained = "laion2b_s34b_b79k"
 
+        # ---- vector DB (Qdrant)
+        # ":memory:" -> embedded, in-process Qdrant (tests / quick demo)
+        # "http://qdrant:6333" -> Docker Compose service; "https://xxx.cloud.qdrant.io" -> Qdrant Cloud
+        self.qdrant_url: str = ":memory:"    
+        self.qdrant_api_key: str | None = None
+        self.text_collection: str = "boot_text_chunks"
+        self.image_collection: str = "boot_images"
 
-def get_settings() -> Settings:
+def get_settings() -> Settings: 
     return Settings()
