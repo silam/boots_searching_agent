@@ -1,16 +1,19 @@
 # Core API + agent + retrieval (lite embedding backend). No PyTorch.
-fastapi==0.143.0
-uvicorn[standard]==0.53.0
-pydantic==2.13.5
-pydantic-settings==2.15.0
-qdrant-client==1.19.1
-rank-bm25==0.2.2
-numpy==2.5.3
-pillow==12.3.0
-langgraph==1.2.14
-anthropic==1.13.0
-redis==8.1.0
-prometheus-client==0.26.0
-sqlalchemy==2.1.4
-requests==2.34.2
-langchain_text_splitters
+fastapi==0.143.0 # Required for building the FastAPI application    
+uvicorn[standard]==0.53.0 # Required for running the FastAPI server
+pydantic==2.13.5 # Required for data validation and settings management
+pydantic-settings==2.15.0 # Required for managing application settings
+qdrant-client==1.19.1 # Required for Qdrant vector database interactions
+rank-bm25==0.2.2 # Required for BM25-based text retrieval operations
+numpy==2.5.3 # Required for numerical operations
+pillow==12.3.0 # Required for image processing operations
+langgraph==1.2.14 # Required for LangGraph interactions
+anthropic==1.13.0 # Required for Anthropic API interactions
+redis==8.1.0 # Required for Redis interactions
+prometheus-client==0.26.0 # Required for Prometheus metrics collection
+sqlalchemy==2.1.4 # Required for database interactions
+requests==2.34.2 # Required for making HTTP requests
+langchain_text_splitters # Required for text splitting operations
+sentence_transformers # Required for sentence embedding operations
+open_clip_torch # Required for CLIP-based image embeddings
+torch # Required for open_clip_torch and other PyTorch-based operations

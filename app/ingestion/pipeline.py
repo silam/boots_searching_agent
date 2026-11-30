@@ -7,6 +7,9 @@ from app.ingestion.chunking import chunk_boot
 from app.core.config import get_settings
 from app.core.models import Boot, Chunk
 
+# Add the parent directory to the system path to allow imports from the app package
+# This ensures that the app package can be found even when running this script directly.    
+# This is necessary for the import of the loader_for function from the app.ingestion.loaders module to work correctly.
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 # Add the parent directory to the system path to allow imports from the app package

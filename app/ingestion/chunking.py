@@ -3,6 +3,10 @@ from app.core.models import Boot, Chunk
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+# Define default separators for recursive text splitting. These are used to break text into manageable chunks.
+# The separators are tried in order, from the most significant (paragraph breaks) to the least significant (spaces).
+# The empty string at the end ensures that any remaining text is captured as a final chunk.
+# This list of separators is used by the recursive_split function to determine where to split the text.
 SEPARATORS = ["\n\n", "\n", ". ", "; ", ", ", " "]
 
 def recursive_split(
