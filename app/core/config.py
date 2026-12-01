@@ -1,5 +1,8 @@
 
 
+from pathlib import Path
+
+
 class Settings():
     def __init__(self):
         self.debug = True
@@ -23,6 +26,15 @@ class Settings():
         self.qdrant_api_key: str | None = None
         self.text_collection: str = "boot_text_chunks"
         self.image_collection: str = "boot_images"
+        # ---- directories for raw and processed data
+        self.data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
+
+    @property
+    # Directory for raw data files.
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw"
+
+ 
 
 def get_settings() -> Settings: 
     return Settings()

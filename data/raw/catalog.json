@@ -1,7 +1,7 @@
 [
   {
     "id": "BOOT-001",
-    "style":"00405",
+    "style": "00405",
     "name": "Lakeshore Foreman Classic",
     "brand": "Lakeshore",
     "category": "work",
@@ -23,35 +23,35 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-001/01_side_right.png",
+        "path": "images/BOOT-001/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-001/02_side_left.png",
+        "path": "images/BOOT-001/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-001/03_three_quarter.png",
+        "path": "images/BOOT-001/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-001/04_front.png",
+        "path": "images/BOOT-001/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-001/05_back.png",
+        "path": "images/BOOT-001/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-001/06_top.png",
+        "path": "images/BOOT-001/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-001/07_sole.png",
+        "path": "images/BOOT-001/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-001/08_detail_toe.png",
+        "path": "images/BOOT-001/detail_toe.png",
         "view": "detail_toe"
       }
     ]
@@ -81,39 +81,39 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-002/01_side_right.png",
+        "path": "images/BOOT-002/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-002/02_side_left.png",
+        "path": "images/BOOT-002/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-002/03_three_quarter.png",
+        "path": "images/BOOT-002/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-002/04_front.png",
+        "path": "images/BOOT-002/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-002/05_back.png",
+        "path": "images/BOOT-002/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-002/06_top.png",
+        "path": "images/BOOT-002/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-002/07_sole.png",
+        "path": "images/BOOT-002/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-002/08_detail_toe.png",
+        "path": "images/BOOT-002/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-002/09_lifestyle.png",
+        "path": "images/BOOT-002/lifestyle.png",
         "view": "lifestyle"
       }
     ]
@@ -143,46 +143,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-003/01_side_right.png",
+        "path": "images/BOOT-003/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-003/02_side_left.png",
+        "path": "images/BOOT-003/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-003/03_three_quarter.png",
+        "path": "images/BOOT-003/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-003/04_front.png",
+        "path": "images/BOOT-003/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-003/05_back.png",
+        "path": "images/BOOT-003/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-003/06_top.png",
+        "path": "images/BOOT-003/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-003/07_sole.png",
+        "path": "images/BOOT-003/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-003/08_detail_toe.png",
+        "path": "images/BOOT-003/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-003/09_lifestyle.png",
+        "path": "images/BOOT-003/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-004",
-    "style":"00834",
+    "style": "00834",
     "name": "Ironpeak Rivet 6-inch",
     "brand": "Ironpeak",
     "category": "work",
@@ -206,35 +206,35 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-004/01_side_right.png",
+        "path": "images/BOOT-004/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-004/02_side_left.png",
+        "path": "images/BOOT-004/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-004/03_three_quarter.png",
+        "path": "images/BOOT-004/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-004/04_front.png",
+        "path": "images/BOOT-004/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-004/05_back.png",
+        "path": "images/BOOT-004/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-004/06_top.png",
+        "path": "images/BOOT-004/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-004/07_sole.png",
+        "path": "images/BOOT-004/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-004/08_detail_toe.png",
+        "path": "images/BOOT-004/detail_toe.png",
         "view": "detail_toe"
       }
     ]
@@ -265,50 +265,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-005/01_side_right.png",
+        "path": "images/BOOT-005/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-005/02_side_left.png",
+        "path": "images/BOOT-005/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-005/03_three_quarter.png",
+        "path": "images/BOOT-005/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-005/04_front.png",
+        "path": "images/BOOT-005/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-005/05_back.png",
+        "path": "images/BOOT-005/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-005/06_top.png",
+        "path": "images/BOOT-005/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-005/07_sole.png",
+        "path": "images/BOOT-005/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-005/08_detail_toe.png",
+        "path": "images/BOOT-005/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-005/09_lifestyle.png",
+        "path": "images/BOOT-005/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-005/10_detail_heel.png",
+        "path": "images/BOOT-005/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-006",
-    "style":"00850",
+    "style": "00850",
     "name": "Northline Shift",
     "brand": "Northline",
     "category": "work",
@@ -333,39 +333,39 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-006/01_side_right.png",
+        "path": "images/BOOT-006/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-006/02_side_left.png",
+        "path": "images/BOOT-006/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-006/03_three_quarter.png",
+        "path": "images/BOOT-006/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-006/04_front.png",
+        "path": "images/BOOT-006/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-006/05_back.png",
+        "path": "images/BOOT-006/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-006/06_top.png",
+        "path": "images/BOOT-006/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-006/07_sole.png",
+        "path": "images/BOOT-006/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-006/08_detail_toe.png",
+        "path": "images/BOOT-006/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-006/09_lifestyle.png",
+        "path": "images/BOOT-006/lifestyle.png",
         "view": "lifestyle"
       }
     ]
@@ -396,50 +396,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-007/01_side_right.png",
+        "path": "images/BOOT-007/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-007/02_side_left.png",
+        "path": "images/BOOT-007/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-007/03_three_quarter.png",
+        "path": "images/BOOT-007/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-007/04_front.png",
+        "path": "images/BOOT-007/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-007/05_back.png",
+        "path": "images/BOOT-007/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-007/06_top.png",
+        "path": "images/BOOT-007/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-007/07_sole.png",
+        "path": "images/BOOT-007/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-007/08_detail_toe.png",
+        "path": "images/BOOT-007/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-007/09_lifestyle.png",
+        "path": "images/BOOT-007/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-007/10_detail_heel.png",
+        "path": "images/BOOT-007/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-008",
-    "style":"00864",
+    "style": "00864",
     "name": "Prairie & Co. Foreman Pro",
     "brand": "Prairie & Co.",
     "category": "work",
@@ -463,46 +463,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-008/01_side_right.png",
+        "path": "images/BOOT-008/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-008/02_side_left.png",
+        "path": "images/BOOT-008/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-008/03_three_quarter.png",
+        "path": "images/BOOT-008/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-008/04_front.png",
+        "path": "images/BOOT-008/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-008/05_back.png",
+        "path": "images/BOOT-008/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-008/06_top.png",
+        "path": "images/BOOT-008/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-008/07_sole.png",
+        "path": "images/BOOT-008/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-008/08_detail_toe.png",
+        "path": "images/BOOT-008/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-008/09_lifestyle.png",
+        "path": "images/BOOT-008/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-009",
-    "style":"00866",
+    "style": "00866",
     "name": "Timber Trail Trailhead II",
     "brand": "Timber Trail",
     "category": "hiking",
@@ -524,50 +524,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-009/01_side_right.png",
+        "path": "images/BOOT-009/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-009/02_side_left.png",
+        "path": "images/BOOT-009/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-009/03_three_quarter.png",
+        "path": "images/BOOT-009/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-009/04_front.png",
+        "path": "images/BOOT-009/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-009/05_back.png",
+        "path": "images/BOOT-009/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-009/06_top.png",
+        "path": "images/BOOT-009/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-009/07_sole.png",
+        "path": "images/BOOT-009/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-009/08_detail_toe.png",
+        "path": "images/BOOT-009/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-009/09_lifestyle.png",
+        "path": "images/BOOT-009/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-009/10_detail_heel.png",
+        "path": "images/BOOT-009/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-010",
-    "style":"00867",
+    "style": "00867",
     "name": "Ironpeak Summit",
     "brand": "Ironpeak",
     "category": "hiking",
@@ -589,50 +589,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-010/01_side_right.png",
+        "path": "images/BOOT-010/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-010/02_side_left.png",
+        "path": "images/BOOT-010/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-010/03_three_quarter.png",
+        "path": "images/BOOT-010/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-010/04_front.png",
+        "path": "images/BOOT-010/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-010/05_back.png",
+        "path": "images/BOOT-010/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-010/06_top.png",
+        "path": "images/BOOT-010/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-010/07_sole.png",
+        "path": "images/BOOT-010/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-010/08_detail_toe.png",
+        "path": "images/BOOT-010/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-010/09_lifestyle.png",
+        "path": "images/BOOT-010/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-010/10_detail_heel.png",
+        "path": "images/BOOT-010/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-011",
-    "style":"00870",
+    "style": "00870",
     "name": "Ironpeak Summit",
     "brand": "Ironpeak",
     "category": "hiking",
@@ -655,46 +655,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-011/01_side_right.png",
+        "path": "images/BOOT-011/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-011/02_side_left.png",
+        "path": "images/BOOT-011/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-011/03_three_quarter.png",
+        "path": "images/BOOT-011/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-011/04_front.png",
+        "path": "images/BOOT-011/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-011/05_back.png",
+        "path": "images/BOOT-011/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-011/06_top.png",
+        "path": "images/BOOT-011/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-011/07_sole.png",
+        "path": "images/BOOT-011/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-011/08_detail_toe.png",
+        "path": "images/BOOT-011/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-011/09_detail_heel.png",
+        "path": "images/BOOT-011/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-012",
-    "style":"00875",
+    "style": "00875",
     "name": "Granite Forge Switchback Pro",
     "brand": "Granite Forge",
     "category": "hiking",
@@ -716,46 +716,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-012/01_side_right.png",
+        "path": "images/BOOT-012/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-012/02_side_left.png",
+        "path": "images/BOOT-012/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-012/03_three_quarter.png",
+        "path": "images/BOOT-012/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-012/04_front.png",
+        "path": "images/BOOT-012/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-012/05_back.png",
+        "path": "images/BOOT-012/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-012/06_top.png",
+        "path": "images/BOOT-012/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-012/07_sole.png",
+        "path": "images/BOOT-012/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-012/08_detail_toe.png",
+        "path": "images/BOOT-012/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-012/09_lifestyle.png",
+        "path": "images/BOOT-012/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-013",
-    "style":"00880",
+    "style": "00880",
     "name": "Northline Trailhead Pro",
     "brand": "Northline",
     "category": "hiking",
@@ -777,42 +777,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-013/01_side_right.png",
+        "path": "images/BOOT-013/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-013/02_side_left.png",
+        "path": "images/BOOT-013/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-013/03_three_quarter.png",
+        "path": "images/BOOT-013/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-013/04_front.png",
+        "path": "images/BOOT-013/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-013/05_back.png",
+        "path": "images/BOOT-013/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-013/06_top.png",
+        "path": "images/BOOT-013/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-013/07_sole.png",
+        "path": "images/BOOT-013/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-013/08_detail_toe.png",
+        "path": "images/BOOT-013/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-014",
-    "style":"00885",
+    "style": "00885",
     "name": "Lakeshore Ridge Lite",
     "brand": "Lakeshore",
     "category": "hiking",
@@ -835,50 +835,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-014/01_side_right.png",
+        "path": "images/BOOT-014/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-014/02_side_left.png",
+        "path": "images/BOOT-014/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-014/03_three_quarter.png",
+        "path": "images/BOOT-014/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-014/04_front.png",
+        "path": "images/BOOT-014/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-014/05_back.png",
+        "path": "images/BOOT-014/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-014/06_top.png",
+        "path": "images/BOOT-014/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-014/07_sole.png",
+        "path": "images/BOOT-014/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-014/08_detail_toe.png",
+        "path": "images/BOOT-014/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-014/09_lifestyle.png",
+        "path": "images/BOOT-014/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-014/10_detail_heel.png",
+        "path": "images/BOOT-014/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-015",
-    "style":"00898",
+    "style": "00898",
     "name": "Ironpeak Trailhead II",
     "brand": "Ironpeak",
     "category": "hiking",
@@ -901,46 +901,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-015/01_side_right.png",
+        "path": "images/BOOT-015/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-015/02_side_left.png",
+        "path": "images/BOOT-015/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-015/03_three_quarter.png",
+        "path": "images/BOOT-015/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-015/04_front.png",
+        "path": "images/BOOT-015/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-015/05_back.png",
+        "path": "images/BOOT-015/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-015/06_top.png",
+        "path": "images/BOOT-015/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-015/07_sole.png",
+        "path": "images/BOOT-015/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-015/08_detail_toe.png",
+        "path": "images/BOOT-015/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-015/09_detail_heel.png",
+        "path": "images/BOOT-015/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-016",
-    "style":"07984",
+    "style": "07984",
     "name": "Ironpeak Switchback II",
     "brand": "Ironpeak",
     "category": "hiking",
@@ -963,42 +963,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-016/01_side_right.png",
+        "path": "images/BOOT-016/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-016/02_side_left.png",
+        "path": "images/BOOT-016/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-016/03_three_quarter.png",
+        "path": "images/BOOT-016/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-016/04_front.png",
+        "path": "images/BOOT-016/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-016/05_back.png",
+        "path": "images/BOOT-016/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-016/06_top.png",
+        "path": "images/BOOT-016/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-016/07_sole.png",
+        "path": "images/BOOT-016/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-016/08_detail_toe.png",
+        "path": "images/BOOT-016/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-017",
-    "style":"07988",
+    "style": "07988",
     "name": "Ironpeak Stockyard II",
     "brand": "Ironpeak",
     "category": "western",
@@ -1021,46 +1021,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-017/01_side_right.png",
+        "path": "images/BOOT-017/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-017/02_side_left.png",
+        "path": "images/BOOT-017/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-017/03_three_quarter.png",
+        "path": "images/BOOT-017/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-017/04_front.png",
+        "path": "images/BOOT-017/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-017/05_back.png",
+        "path": "images/BOOT-017/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-017/06_top.png",
+        "path": "images/BOOT-017/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-017/07_sole.png",
+        "path": "images/BOOT-017/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-017/08_detail_toe.png",
+        "path": "images/BOOT-017/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-017/09_detail_heel.png",
+        "path": "images/BOOT-017/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-018",
-    "style":"07989",
+    "style": "07989",
     "name": "Lakeshore Maverick",
     "brand": "Lakeshore",
     "category": "western",
@@ -1083,50 +1083,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-018/01_side_right.png",
+        "path": "images/BOOT-018/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-018/02_side_left.png",
+        "path": "images/BOOT-018/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-018/03_three_quarter.png",
+        "path": "images/BOOT-018/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-018/04_front.png",
+        "path": "images/BOOT-018/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-018/05_back.png",
+        "path": "images/BOOT-018/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-018/06_top.png",
+        "path": "images/BOOT-018/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-018/07_sole.png",
+        "path": "images/BOOT-018/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-018/08_detail_toe.png",
+        "path": "images/BOOT-018/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-018/09_lifestyle.png",
+        "path": "images/BOOT-018/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-018/10_detail_heel.png",
+        "path": "images/BOOT-018/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-019",
-    "style":"05828",
+    "style": "05828",
     "name": "Lakeshore Ranger Pro",
     "brand": "Lakeshore",
     "category": "western",
@@ -1147,42 +1147,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-019/01_side_right.png",
+        "path": "images/BOOT-019/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-019/02_side_left.png",
+        "path": "images/BOOT-019/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-019/03_three_quarter.png",
+        "path": "images/BOOT-019/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-019/04_front.png",
+        "path": "images/BOOT-019/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-019/05_back.png",
+        "path": "images/BOOT-019/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-019/06_top.png",
+        "path": "images/BOOT-019/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-019/07_sole.png",
+        "path": "images/BOOT-019/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-019/08_detail_toe.png",
+        "path": "images/BOOT-019/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-020",
-    "style":"05906",
+    "style": "05906",
     "name": "Ironpeak Outlaw Classic",
     "brand": "Ironpeak",
     "category": "western",
@@ -1203,50 +1203,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-020/01_side_right.png",
+        "path": "images/BOOT-020/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-020/02_side_left.png",
+        "path": "images/BOOT-020/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-020/03_three_quarter.png",
+        "path": "images/BOOT-020/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-020/04_front.png",
+        "path": "images/BOOT-020/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-020/05_back.png",
+        "path": "images/BOOT-020/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-020/06_top.png",
+        "path": "images/BOOT-020/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-020/07_sole.png",
+        "path": "images/BOOT-020/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-020/08_detail_toe.png",
+        "path": "images/BOOT-020/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-020/09_lifestyle.png",
+        "path": "images/BOOT-020/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-020/10_detail_heel.png",
+        "path": "images/BOOT-020/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-021",
-    "style":"05909",
+    "style": "05909",
     "name": "Northline Outlaw",
     "brand": "Northline",
     "category": "western",
@@ -1269,50 +1269,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-021/01_side_right.png",
+        "path": "images/BOOT-021/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-021/02_side_left.png",
+        "path": "images/BOOT-021/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-021/03_three_quarter.png",
+        "path": "images/BOOT-021/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-021/04_front.png",
+        "path": "images/BOOT-021/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-021/05_back.png",
+        "path": "images/BOOT-021/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-021/06_top.png",
+        "path": "images/BOOT-021/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-021/07_sole.png",
+        "path": "images/BOOT-021/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-021/08_detail_toe.png",
+        "path": "images/BOOT-021/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-021/09_lifestyle.png",
+        "path": "images/BOOT-021/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-021/10_detail_heel.png",
+        "path": "images/BOOT-021/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-022",
-    "style":"05911",
+    "style": "05911",
     "name": "Prairie & Co. Maverick Classic",
     "brand": "Prairie & Co.",
     "category": "western",
@@ -1335,46 +1335,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-022/01_side_right.png",
+        "path": "images/BOOT-022/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-022/02_side_left.png",
+        "path": "images/BOOT-022/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-022/03_three_quarter.png",
+        "path": "images/BOOT-022/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-022/04_front.png",
+        "path": "images/BOOT-022/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-022/05_back.png",
+        "path": "images/BOOT-022/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-022/06_top.png",
+        "path": "images/BOOT-022/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-022/07_sole.png",
+        "path": "images/BOOT-022/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-022/08_detail_toe.png",
+        "path": "images/BOOT-022/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-022/09_detail_heel.png",
+        "path": "images/BOOT-022/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-023",
-    "style":"05923",
+    "style": "05923",
     "name": "Lakeshore Outlaw Lite",
     "brand": "Lakeshore",
     "category": "western",
@@ -1397,46 +1397,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-023/01_side_right.png",
+        "path": "images/BOOT-023/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-023/02_side_left.png",
+        "path": "images/BOOT-023/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-023/03_three_quarter.png",
+        "path": "images/BOOT-023/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-023/04_front.png",
+        "path": "images/BOOT-023/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-023/05_back.png",
+        "path": "images/BOOT-023/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-023/06_top.png",
+        "path": "images/BOOT-023/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-023/07_sole.png",
+        "path": "images/BOOT-023/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-023/08_detail_toe.png",
+        "path": "images/BOOT-023/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-023/09_lifestyle.png",
+        "path": "images/BOOT-023/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-024",
-    "style":"06105",
+    "style": "06105",
     "name": "Timber Trail Outlaw",
     "brand": "Timber Trail",
     "category": "western",
@@ -1457,46 +1457,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-024/01_side_right.png",
+        "path": "images/BOOT-024/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-024/02_side_left.png",
+        "path": "images/BOOT-024/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-024/03_three_quarter.png",
+        "path": "images/BOOT-024/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-024/04_front.png",
+        "path": "images/BOOT-024/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-024/05_back.png",
+        "path": "images/BOOT-024/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-024/06_top.png",
+        "path": "images/BOOT-024/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-024/07_sole.png",
+        "path": "images/BOOT-024/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-024/08_detail_toe.png",
+        "path": "images/BOOT-024/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-024/09_detail_heel.png",
+        "path": "images/BOOT-024/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-025",
-    "style":"06109",
+    "style": "06109",
     "name": "Granite Forge Harbor Lite",
     "brand": "Granite Forge",
     "category": "chelsea",
@@ -1518,46 +1518,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-025/01_side_right.png",
+        "path": "images/BOOT-025/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-025/02_side_left.png",
+        "path": "images/BOOT-025/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-025/03_three_quarter.png",
+        "path": "images/BOOT-025/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-025/04_front.png",
+        "path": "images/BOOT-025/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-025/05_back.png",
+        "path": "images/BOOT-025/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-025/06_top.png",
+        "path": "images/BOOT-025/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-025/07_sole.png",
+        "path": "images/BOOT-025/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-025/08_detail_toe.png",
+        "path": "images/BOOT-025/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-025/09_detail_heel.png",
+        "path": "images/BOOT-025/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-026",
-    "style":"06200",
+    "style": "06200",
     "name": "Granite Forge Mercer Pro",
     "brand": "Granite Forge",
     "category": "chelsea",
@@ -1579,46 +1579,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-026/01_side_right.png",
+        "path": "images/BOOT-026/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-026/02_side_left.png",
+        "path": "images/BOOT-026/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-026/03_three_quarter.png",
+        "path": "images/BOOT-026/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-026/04_front.png",
+        "path": "images/BOOT-026/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-026/05_back.png",
+        "path": "images/BOOT-026/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-026/06_top.png",
+        "path": "images/BOOT-026/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-026/07_sole.png",
+        "path": "images/BOOT-026/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-026/08_detail_toe.png",
+        "path": "images/BOOT-026/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-026/09_detail_heel.png",
+        "path": "images/BOOT-026/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-027",
-    "style":"06266",
+    "style": "06266",
     "name": "Ironpeak Avenue II",
     "brand": "Ironpeak",
     "category": "chelsea",
@@ -1642,42 +1642,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-027/01_side_right.png",
+        "path": "images/BOOT-027/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-027/02_side_left.png",
+        "path": "images/BOOT-027/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-027/03_three_quarter.png",
+        "path": "images/BOOT-027/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-027/04_front.png",
+        "path": "images/BOOT-027/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-027/05_back.png",
+        "path": "images/BOOT-027/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-027/06_top.png",
+        "path": "images/BOOT-027/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-027/07_sole.png",
+        "path": "images/BOOT-027/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-027/08_detail_toe.png",
+        "path": "images/BOOT-027/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-028",
-    "style":"06338",
+    "style": "06338",
     "name": "Lakeshore Loft",
     "brand": "Lakeshore",
     "category": "chelsea",
@@ -1700,42 +1700,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-028/01_side_right.png",
+        "path": "images/BOOT-028/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-028/02_side_left.png",
+        "path": "images/BOOT-028/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-028/03_three_quarter.png",
+        "path": "images/BOOT-028/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-028/04_front.png",
+        "path": "images/BOOT-028/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-028/05_back.png",
+        "path": "images/BOOT-028/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-028/06_top.png",
+        "path": "images/BOOT-028/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-028/07_sole.png",
+        "path": "images/BOOT-028/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-028/08_detail_toe.png",
+        "path": "images/BOOT-028/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-029",
-    "style":"06342",
+    "style": "06342",
     "name": "Timber Trail Mercer Pro",
     "brand": "Timber Trail",
     "category": "chelsea",
@@ -1758,50 +1758,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-029/01_side_right.png",
+        "path": "images/BOOT-029/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-029/02_side_left.png",
+        "path": "images/BOOT-029/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-029/03_three_quarter.png",
+        "path": "images/BOOT-029/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-029/04_front.png",
+        "path": "images/BOOT-029/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-029/05_back.png",
+        "path": "images/BOOT-029/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-029/06_top.png",
+        "path": "images/BOOT-029/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-029/07_sole.png",
+        "path": "images/BOOT-029/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-029/08_detail_toe.png",
+        "path": "images/BOOT-029/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-029/09_lifestyle.png",
+        "path": "images/BOOT-029/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-029/10_detail_heel.png",
+        "path": "images/BOOT-029/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-030",
-    "style":"06343",
+    "style": "06343",
     "name": "Prairie & Co. Avenue Classic",
     "brand": "Prairie & Co.",
     "category": "chelsea",
@@ -1823,39 +1823,39 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-030/01_side_right.png",
+        "path": "images/BOOT-030/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-030/02_side_left.png",
+        "path": "images/BOOT-030/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-030/03_three_quarter.png",
+        "path": "images/BOOT-030/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-030/04_front.png",
+        "path": "images/BOOT-030/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-030/05_back.png",
+        "path": "images/BOOT-030/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-030/06_top.png",
+        "path": "images/BOOT-030/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-030/07_sole.png",
+        "path": "images/BOOT-030/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-030/08_detail_toe.png",
+        "path": "images/BOOT-030/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-030/09_detail_heel.png",
+        "path": "images/BOOT-030/detail_heel.png",
         "view": "detail_heel"
       }
     ]
@@ -1885,42 +1885,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-031/01_side_right.png",
+        "path": "images/BOOT-031/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-031/02_side_left.png",
+        "path": "images/BOOT-031/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-031/03_three_quarter.png",
+        "path": "images/BOOT-031/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-031/04_front.png",
+        "path": "images/BOOT-031/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-031/05_back.png",
+        "path": "images/BOOT-031/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-031/06_top.png",
+        "path": "images/BOOT-031/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-031/07_sole.png",
+        "path": "images/BOOT-031/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-031/08_detail_toe.png",
+        "path": "images/BOOT-031/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-032",
-    "style":"06352",
+    "style": "06352",
     "name": "Northline Loft II",
     "brand": "Northline",
     "category": "chelsea",
@@ -1944,46 +1944,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-032/01_side_right.png",
+        "path": "images/BOOT-032/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-032/02_side_left.png",
+        "path": "images/BOOT-032/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-032/03_three_quarter.png",
+        "path": "images/BOOT-032/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-032/04_front.png",
+        "path": "images/BOOT-032/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-032/05_back.png",
+        "path": "images/BOOT-032/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-032/06_top.png",
+        "path": "images/BOOT-032/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-032/07_sole.png",
+        "path": "images/BOOT-032/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-032/08_detail_toe.png",
+        "path": "images/BOOT-032/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-032/09_detail_heel.png",
+        "path": "images/BOOT-032/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-033",
-    "style":"06422",
+    "style": "06422",
     "name": "Timber Trail Marsh Pro",
     "brand": "Timber Trail",
     "category": "rain",
@@ -2006,42 +2006,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-033/01_side_right.png",
+        "path": "images/BOOT-033/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-033/02_side_left.png",
+        "path": "images/BOOT-033/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-033/03_three_quarter.png",
+        "path": "images/BOOT-033/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-033/04_front.png",
+        "path": "images/BOOT-033/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-033/05_back.png",
+        "path": "images/BOOT-033/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-033/06_top.png",
+        "path": "images/BOOT-033/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-033/07_sole.png",
+        "path": "images/BOOT-033/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-033/08_detail_toe.png",
+        "path": "images/BOOT-033/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-034",
-    "style":"07497",
+    "style": "07497",
     "name": "Prairie & Co. Marsh",
     "brand": "Prairie & Co.",
     "category": "rain",
@@ -2062,50 +2062,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-034/01_side_right.png",
+        "path": "images/BOOT-034/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-034/02_side_left.png",
+        "path": "images/BOOT-034/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-034/03_three_quarter.png",
+        "path": "images/BOOT-034/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-034/04_front.png",
+        "path": "images/BOOT-034/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-034/05_back.png",
+        "path": "images/BOOT-034/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-034/06_top.png",
+        "path": "images/BOOT-034/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-034/07_sole.png",
+        "path": "images/BOOT-034/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-034/08_detail_toe.png",
+        "path": "images/BOOT-034/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-034/09_lifestyle.png",
+        "path": "images/BOOT-034/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-034/10_detail_heel.png",
+        "path": "images/BOOT-034/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-035",
-    "style":"07498",
+    "style": "07498",
     "name": "Ironpeak Marsh Classic",
     "brand": "Ironpeak",
     "category": "rain",
@@ -2128,46 +2128,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-035/01_side_right.png",
+        "path": "images/BOOT-035/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-035/02_side_left.png",
+        "path": "images/BOOT-035/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-035/03_three_quarter.png",
+        "path": "images/BOOT-035/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-035/04_front.png",
+        "path": "images/BOOT-035/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-035/05_back.png",
+        "path": "images/BOOT-035/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-035/06_top.png",
+        "path": "images/BOOT-035/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-035/07_sole.png",
+        "path": "images/BOOT-035/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-035/08_detail_toe.png",
+        "path": "images/BOOT-035/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-035/09_detail_heel.png",
+        "path": "images/BOOT-035/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-036",
-    "style":"07499",
+    "style": "07499",
     "name": "Granite Forge Drizzle Lite",
     "brand": "Granite Forge",
     "category": "rain",
@@ -2191,46 +2191,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-036/01_side_right.png",
+        "path": "images/BOOT-036/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-036/02_side_left.png",
+        "path": "images/BOOT-036/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-036/03_three_quarter.png",
+        "path": "images/BOOT-036/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-036/04_front.png",
+        "path": "images/BOOT-036/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-036/05_back.png",
+        "path": "images/BOOT-036/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-036/06_top.png",
+        "path": "images/BOOT-036/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-036/07_sole.png",
+        "path": "images/BOOT-036/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-036/08_detail_toe.png",
+        "path": "images/BOOT-036/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-036/09_lifestyle.png",
+        "path": "images/BOOT-036/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-037",
-    "style":"07503",
+    "style": "07503",
     "name": "Prairie & Co. Tide Lite",
     "brand": "Prairie & Co.",
     "category": "rain",
@@ -2251,42 +2251,42 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-037/01_side_right.png",
+        "path": "images/BOOT-037/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-037/02_side_left.png",
+        "path": "images/BOOT-037/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-037/03_three_quarter.png",
+        "path": "images/BOOT-037/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-037/04_front.png",
+        "path": "images/BOOT-037/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-037/05_back.png",
+        "path": "images/BOOT-037/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-037/06_top.png",
+        "path": "images/BOOT-037/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-037/07_sole.png",
+        "path": "images/BOOT-037/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-037/08_detail_toe.png",
+        "path": "images/BOOT-037/detail_toe.png",
         "view": "detail_toe"
       }
     ]
   },
   {
     "id": "BOOT-038",
-    "style":"07559",
+    "style": "07559",
     "name": "Lakeshore Monsoon II",
     "brand": "Lakeshore",
     "category": "rain",
@@ -2307,46 +2307,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-038/01_side_right.png",
+        "path": "images/BOOT-038/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-038/02_side_left.png",
+        "path": "images/BOOT-038/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-038/03_three_quarter.png",
+        "path": "images/BOOT-038/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-038/04_front.png",
+        "path": "images/BOOT-038/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-038/05_back.png",
+        "path": "images/BOOT-038/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-038/06_top.png",
+        "path": "images/BOOT-038/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-038/07_sole.png",
+        "path": "images/BOOT-038/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-038/08_detail_toe.png",
+        "path": "images/BOOT-038/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-038/09_detail_heel.png",
+        "path": "images/BOOT-038/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-039",
-    "style":"07560",
+    "style": "07560",
     "name": "Northline Marsh",
     "brand": "Northline",
     "category": "rain",
@@ -2367,50 +2367,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-039/01_side_right.png",
+        "path": "images/BOOT-039/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-039/02_side_left.png",
+        "path": "images/BOOT-039/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-039/03_three_quarter.png",
+        "path": "images/BOOT-039/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-039/04_front.png",
+        "path": "images/BOOT-039/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-039/05_back.png",
+        "path": "images/BOOT-039/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-039/06_top.png",
+        "path": "images/BOOT-039/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-039/07_sole.png",
+        "path": "images/BOOT-039/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-039/08_detail_toe.png",
+        "path": "images/BOOT-039/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-039/09_lifestyle.png",
+        "path": "images/BOOT-039/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-039/10_detail_heel.png",
+        "path": "images/BOOT-039/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-040",
-    "style":"07639",
+    "style": "07639",
     "name": "Lakeshore Marsh Classic",
     "brand": "Lakeshore",
     "category": "rain",
@@ -2432,46 +2432,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-040/01_side_right.png",
+        "path": "images/BOOT-040/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-040/02_side_left.png",
+        "path": "images/BOOT-040/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-040/03_three_quarter.png",
+        "path": "images/BOOT-040/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-040/04_front.png",
+        "path": "images/BOOT-040/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-040/05_back.png",
+        "path": "images/BOOT-040/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-040/06_top.png",
+        "path": "images/BOOT-040/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-040/07_sole.png",
+        "path": "images/BOOT-040/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-040/08_detail_toe.png",
+        "path": "images/BOOT-040/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-040/09_lifestyle.png",
+        "path": "images/BOOT-040/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-041",
-    "style":"07641",
+    "style": "07641",
     "name": "Granite Forge Highline Lite",
     "brand": "Granite Forge",
     "category": "logger",
@@ -2494,50 +2494,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-041/01_side_right.png",
+        "path": "images/BOOT-041/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-041/02_side_left.png",
+        "path": "images/BOOT-041/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-041/03_three_quarter.png",
+        "path": "images/BOOT-041/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-041/04_front.png",
+        "path": "images/BOOT-041/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-041/05_back.png",
+        "path": "images/BOOT-041/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-041/06_top.png",
+        "path": "images/BOOT-041/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-041/07_sole.png",
+        "path": "images/BOOT-041/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-041/08_detail_toe.png",
+        "path": "images/BOOT-041/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-041/09_lifestyle.png",
+        "path": "images/BOOT-041/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-041/10_detail_heel.png",
+        "path": "images/BOOT-041/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-042",
-    "style":"07643",
+    "style": "07643",
     "name": "Ironpeak Timber",
     "brand": "Ironpeak",
     "category": "logger",
@@ -2561,46 +2561,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-042/01_side_right.png",
+        "path": "images/BOOT-042/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-042/02_side_left.png",
+        "path": "images/BOOT-042/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-042/03_three_quarter.png",
+        "path": "images/BOOT-042/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-042/04_front.png",
+        "path": "images/BOOT-042/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-042/05_back.png",
+        "path": "images/BOOT-042/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-042/06_top.png",
+        "path": "images/BOOT-042/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-042/07_sole.png",
+        "path": "images/BOOT-042/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-042/08_detail_toe.png",
+        "path": "images/BOOT-042/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-042/09_detail_heel.png",
+        "path": "images/BOOT-042/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-043",
-    "style":"07660",
+    "style": "07660",
     "name": "Northline Cascade",
     "brand": "Northline",
     "category": "logger",
@@ -2625,46 +2625,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-043/01_side_right.png",
+        "path": "images/BOOT-043/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-043/02_side_left.png",
+        "path": "images/BOOT-043/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-043/03_three_quarter.png",
+        "path": "images/BOOT-043/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-043/04_front.png",
+        "path": "images/BOOT-043/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-043/05_back.png",
+        "path": "images/BOOT-043/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-043/06_top.png",
+        "path": "images/BOOT-043/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-043/07_sole.png",
+        "path": "images/BOOT-043/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-043/08_detail_toe.png",
+        "path": "images/BOOT-043/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-043/09_lifestyle.png",
+        "path": "images/BOOT-043/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-044",
-    "style":"07807",
+    "style": "07807",
     "name": "Ironpeak Highline II",
     "brand": "Ironpeak",
     "category": "logger",
@@ -2688,46 +2688,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-044/01_side_right.png",
+        "path": "images/BOOT-044/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-044/02_side_left.png",
+        "path": "images/BOOT-044/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-044/03_three_quarter.png",
+        "path": "images/BOOT-044/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-044/04_front.png",
+        "path": "images/BOOT-044/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-044/05_back.png",
+        "path": "images/BOOT-044/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-044/06_top.png",
+        "path": "images/BOOT-044/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-044/07_sole.png",
+        "path": "images/BOOT-044/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-044/08_detail_toe.png",
+        "path": "images/BOOT-044/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-044/09_lifestyle.png",
+        "path": "images/BOOT-044/lifestyle.png",
         "view": "lifestyle"
       }
     ]
   },
   {
     "id": "BOOT-045",
-    "style":"07813",
+    "style": "07813",
     "name": "Granite Forge Cascade",
     "brand": "Granite Forge",
     "category": "logger",
@@ -2751,46 +2751,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-045/01_side_right.png",
+        "path": "images/BOOT-045/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-045/02_side_left.png",
+        "path": "images/BOOT-045/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-045/03_three_quarter.png",
+        "path": "images/BOOT-045/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-045/04_front.png",
+        "path": "images/BOOT-045/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-045/05_back.png",
+        "path": "images/BOOT-045/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-045/06_top.png",
+        "path": "images/BOOT-045/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-045/07_sole.png",
+        "path": "images/BOOT-045/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-045/08_detail_toe.png",
+        "path": "images/BOOT-045/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-045/09_detail_heel.png",
+        "path": "images/BOOT-045/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-046",
-    "style":"07826",
+    "style": "07826",
     "name": "Timber Trail Sawmill Pro",
     "brand": "Timber Trail",
     "category": "logger",
@@ -2814,50 +2814,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-046/01_side_right.png",
+        "path": "images/BOOT-046/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-046/02_side_left.png",
+        "path": "images/BOOT-046/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-046/03_three_quarter.png",
+        "path": "images/BOOT-046/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-046/04_front.png",
+        "path": "images/BOOT-046/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-046/05_back.png",
+        "path": "images/BOOT-046/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-046/06_top.png",
+        "path": "images/BOOT-046/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-046/07_sole.png",
+        "path": "images/BOOT-046/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-046/08_detail_toe.png",
+        "path": "images/BOOT-046/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-046/09_lifestyle.png",
+        "path": "images/BOOT-046/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-046/10_detail_heel.png",
+        "path": "images/BOOT-046/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-047",
-    "style":"07827",
+    "style": "07827",
     "name": "Lakeshore Cascade Lite",
     "brand": "Lakeshore",
     "category": "logger",
@@ -2880,50 +2880,50 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-047/01_side_right.png",
+        "path": "images/BOOT-047/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-047/02_side_left.png",
+        "path": "images/BOOT-047/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-047/03_three_quarter.png",
+        "path": "images/BOOT-047/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-047/04_front.png",
+        "path": "images/BOOT-047/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-047/05_back.png",
+        "path": "images/BOOT-047/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-047/06_top.png",
+        "path": "images/BOOT-047/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-047/07_sole.png",
+        "path": "images/BOOT-047/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-047/08_detail_toe.png",
+        "path": "images/BOOT-047/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-047/09_lifestyle.png",
+        "path": "images/BOOT-047/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-047/10_detail_heel.png",
+        "path": "images/BOOT-047/detail_heel.png",
         "view": "detail_heel"
       }
     ]
   },
   {
     "id": "BOOT-048",
-    "style":"07831",
+    "style": "07831",
     "name": "Granite Forge Cascade II",
     "brand": "Granite Forge",
     "category": "logger",
@@ -2947,101 +2947,46 @@
     ],
     "images": [
       {
-        "path": "images/BOOT-048/01_side_right.png",
+        "path": "images/BOOT-048/side_right.png",
         "view": "side_right"
       },
       {
-        "path": "images/BOOT-048/02_side_left.png",
+        "path": "images/BOOT-048/side_left.png",
         "view": "side_left"
       },
       {
-        "path": "images/BOOT-048/03_three_quarter.png",
+        "path": "images/BOOT-048/three_quarter.png",
         "view": "three_quarter"
       },
       {
-        "path": "images/BOOT-048/04_front.png",
+        "path": "images/BOOT-048/front.png",
         "view": "front"
       },
       {
-        "path": "images/BOOT-048/05_back.png",
+        "path": "images/BOOT-048/back.png",
         "view": "back"
       },
       {
-        "path": "images/BOOT-048/06_top.png",
+        "path": "images/BOOT-048/top.png",
         "view": "top"
       },
       {
-        "path": "images/BOOT-048/07_sole.png",
+        "path": "images/BOOT-048/sole.png",
         "view": "sole"
       },
       {
-        "path": "images/BOOT-048/08_detail_toe.png",
+        "path": "images/BOOT-048/detail_toe.png",
         "view": "detail_toe"
       },
       {
-        "path": "images/BOOT-048/09_lifestyle.png",
+        "path": "images/BOOT-048/lifestyle.png",
         "view": "lifestyle"
       },
       {
-        "path": "images/BOOT-048/10_detail_heel.png",
+        "path": "images/BOOT-048/detail_heel.png",
         "view": "detail_heel"
       }
     ]
-  },
-  {
-    "id": "BOOT-001",
-    "name": "Lakeshore Foreman Classic",
-    "brand": "Lakeshore",
-    "category": "work",
-    "color": "brown",
-    "material": "full-grain leather",
-    "price": 169.99,
-    "waterproof": true,
-    "safety_toe": "none",
-    "features": [
-      "puncture-resistant midsole",
-      "electrical hazard rated",
-      "Goodyear welt construction",
-      "waterproof lining"
-    ],
-    "description": "  THE LAKESHORE FOREMAN CLASSIC IS A RUGGED WORK BOOT MADE FROM BROWN FULL-GRAIN LEATHER. BUILT FOR CONSTRUCTION SITES, IT FEATURES PUNCTURE-RESISTANT MIDSOLE, ELECTRICAL HAZARD RATED, GOODYEAR WELT CONSTRUCTION AND WATERPROOF LINING. FULLY WATERPROOF TO KEEP YOU DRY.   <br> ",
-    "reviews": [
-      "Took about two weeks to break in, now they are the most comfortable boots I own.",
-      "Solid boot for the price, the sole has held up for a year."
-    ],
-    "images": [
-      {
-        "path": "images/BOOT-001/01_side_right.png",
-        "view": "side_right"
-      },
-      {
-        "path": "images/BOOT-001/02_side_left.png",
-        "view": "side_left"
-      },
-      {
-        "path": "images/BOOT-001/03_three_quarter.png",
-        "view": "three_quarter"
-      },
-      {
-        "path": "images/BOOT-001/04_front.png",
-        "view": "front"
-      },
-      {
-        "path": "images/BOOT-001/05_back.png",
-        "view": "back"
-      },
-      {
-        "path": "images/BOOT-001/06_top.png",
-        "view": "top"
-      },
-      {
-        "path": "images/BOOT-001/07_sole.png",
-        "view": "sole"
-      },
-      {
-        "path": "images/BOOT-001/08_detail_toe.png",
-        "view": "detail_toe"
-      }
-    ]
   }
+  
 ]

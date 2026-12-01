@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import sys
 
+from PIL import Image
 from qdrant_client import models
 from app.retrieval.qdrant_store import QdrantStore
 from typing import Any
@@ -56,4 +57,29 @@ def index(settings: Settings, store: QdrantStore, text_emb: TextEmbedder, img_em
 
     store.upsert_chunks(chunks, vectors, catalog)
 
+    n_images = index_images(settings, store, img_emb, boots)
+
     print(f"Indexed {len(chunks)} chunks.")
+
+def index_images(settings: Settings, store: QdrantStore, img_emb: ImageEmbedder, boots: list[Boot],
+                 batch_size: int = 32) -> int:
+    """Embed EVERY photo of every boot and store one Qdrant point per photo.
+
+    A boot with 9 photos becomes 9 points that share the same boot_id payload. At query time
+    the search groups points by boot_id and scores each boot by its best-matching photo
+    (MaxSim), so a photo of a sole finds the boot whose sole view looks like it.
+    """
+    pairs = [(b, im) for b in boots for im in b.images if (settings.raw_dir / im.path).is_file()]
+    for i in range(0, len(pairs), batch_size):
+        batch = pairs[i:i + batch_size]
+        imgs = []
+        for _, im in batch:
+            print(settings.raw_dir / im.path)
+            with Image.open(settings.raw_dir / im.path) as f:
+                # Open the image file and convert it to RGB format before appending to the list
+                # Convert the image to RGB to ensure consistency in color channels
+                # This ensures that all images have three color channels (R, G, B) regardless of their original format.
+                # Convert the image to RGB format before appending to the list
+                imgs.append(f.convert("RGB"))          # load fully, then close the file handle
+        store.upsert_images(batch, img_emb.embed_images(imgs))
+    return len(pairs)
