@@ -17,3 +17,4 @@ langchain_text_splitters # Required for text splitting operations
 sentence_transformers # Required for sentence embedding operations
 open_clip_torch # Required for CLIP-based image embeddings
 torch # Required for open_clip_torch and other PyTorch-based operations
+python-dotenv==1.2.4 # Load local environment variables

@@ -1,7 +1,9 @@
 import argparse
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
 
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # Add the parent directory to the system path to allow imports from the app package
 # This allows importing modules from the app package located in the parent directory.
@@ -13,6 +15,7 @@ from app.embedding.factory import get_embedders
 from app.ingestion.pipeline import index, transform
 from app.retrieval.qdrant_store import QdrantStore
 from app.core.config import get_settings
+
 
 
 
@@ -32,7 +35,7 @@ def main() -> None:
     text_emb, img_emb = get_embedders()
 
     print(f"{settings.text_collection, settings.image_collection}")
-    
+
     store = QdrantStore(settings.qdrant_url, settings.qdrant_api_key, settings.text_collection, settings.image_collection)
     index(settings, store, text_emb, img_emb, boots, chunks, recreate=args.recreate)
 

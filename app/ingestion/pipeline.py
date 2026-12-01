@@ -74,7 +74,6 @@ def index_images(settings: Settings, store: QdrantStore, img_emb: ImageEmbedder,
         batch = pairs[i:i + batch_size]
         imgs = []
         for _, im in batch:
-            print(settings.raw_dir / im.path)
             with Image.open(settings.raw_dir / im.path) as f:
                 # Open the image file and convert it to RGB format before appending to the list
                 # Convert the image to RGB to ensure consistency in color channels
