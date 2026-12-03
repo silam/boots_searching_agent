@@ -18,6 +18,17 @@ class Settings():
         self.text_model = "sentence-transformers/all-MiniLM-L6-v2"
         self.clip_model = "ViT-B-32"
         self.clip_pretrained = "laion2b_s34b_b79k"
+        
+        
+        
+        
+        # ---- LLM (Anthropic). No key -> deterministic rule-based fallback, so demos never break.
+       
+        self.anthropic_api_key: str | None = None
+        self.llm_model: str = "claude-haiku-5-5"
+        self.llm_max_tokens: int = 600
+        self.llm_timeout_s: float = 20.0
+
 
         # ---- vector DB (Qdrant)
         # ":memory:" -> embedded, in-process Qdrant (tests / quick demo)
