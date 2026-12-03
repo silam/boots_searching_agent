@@ -4,7 +4,10 @@
 
 
 from typing import Any
+
+from huggingface_hub import Agent
 from app.agent.llm import LLMClient
+from langgraph.graph import StateGraph
 
 from torch import chunk
 
@@ -13,6 +16,31 @@ from app.core.config import Settings
 from app.core.models import Boot, Chunk
 from app.embedding.base import TextEmbedder, ImageEmbedder
 from app.retrieval.qdrant_store import QdrantStore
+
+class AgentState:
+    def __init__(self):
+        self.query: str | None = None
+        self.images: list[any] | None = None
+        self.mode : str | None = None
+
+
+
+        self.current_boot: Boot | None = None
+        self.current_chunk: Chunk | None = None     
+        self.results: list[Chunk] | None = None
+        self.error: str | None = None
+        self.metadata: dict[str, Any] | None = None
+        self.timestamp: float | None = None
+        self.page: int | None = None
+        self.limit: int | None = None
+        self.sort_by: str | None = None
+        self.filters: dict[str, Any] | None = None
+        self.sort_order: str | None = None
+        self.total_results: int | None = None
+        self.execution_time: float | None = None
+        self.success: bool | None = None
+        self.query_embedding: list[float] | None = None
+
 
 
 class SearchEngine:
@@ -36,11 +64,5 @@ class BootSearchAgent:
         self.graph = self._build_graph()
 
     def _build_graph(self) -> dict[str, Any]:
-        graph = {}
-        for boot_id, boot in self.engine.catalog.items():
-            graph[boot_id] = {
-                "boot": boot,
-                "chunks": [chunk for chunk in self.engine.chucks if chunk.boot_id == boot_id]
-            }
-        return graph
+        g = StateGraph(AgentState)
 
