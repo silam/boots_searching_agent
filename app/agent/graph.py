@@ -4,6 +4,7 @@
 
 
 from typing import Any
+from app.agent.llm import LLMClient
 
 from torch import chunk
 
@@ -30,4 +31,16 @@ class BootSearchAgent:
         self.engine = engine
         self.llm = llm
         self.settings = settings
+
+
+        self.graph = self._build_graph()
+
+    def _build_graph(self) -> dict[str, Any]:
+        graph = {}
+        for boot_id, boot in self.engine.catalog.items():
+            graph[boot_id] = {
+                "boot": boot,
+                "chunks": [chunk for chunk in self.engine.chucks if chunk.boot_id == boot_id]
+            }
+        return graph
 
