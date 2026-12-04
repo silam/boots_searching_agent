@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     clip_pretrained: str = "laion2b_s34b_b79k"
     cors_origins: str = "*"             # comma-separated list in production
     candidate_k: int = 40        # how many chunks each retriever
-
+    max_query_length: int = 512
     
         
         

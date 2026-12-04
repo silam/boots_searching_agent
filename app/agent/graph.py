@@ -6,7 +6,7 @@
 from typing import Any
 
 from huggingface_hub import Agent
-from app.agent.llm import LLMClient
+from app.agent.llm import LLMClient, LLMUsage
 from langgraph.graph import END, StateGraph
 
 from torch import chunk
