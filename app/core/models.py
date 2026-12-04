@@ -1,5 +1,5 @@
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 Category = Literal["work", "hiking", "western", "chelsea", "rain", "logger"]
@@ -43,6 +43,45 @@ class Chunk(BaseModel):
     section: Literal["profile", "description", "reviews"]
     text: str
 
+# ---------------------------------------- Filters for retrieval
+
+class Filters(BaseModel):
+    """Structured constraints extracted from the query (by the LLM or the rule parser)."""
+    category: Category | None = None
+    color: str | None = None
+    waterproof: bool | None = None
+    safety_toe: SafetyToe | Literal["any"] | None = None   # "any" = must have some safety toe
+    max_price: float | None = None
+    min_price: float | None = None
+
+    # Convert color to lowercase for consistent matching
+    # This ensures that the color filter is always compared in lowercase.
+    @field_validator("color") # Convert color to lowercase for consistent matching
+    @classmethod
+    def lower(cls, v: str | None) -> str | None:
+        return v.lower() if v else v
+    # Check if the boot matches the filters
+    # Determine if the boot satisfies all the specified filters
+    def is_empty(self) -> bool:
+        return all(v is None for v in self.model_dump().values())
+
+    # Determine if the boot satisfies all the specified filters
+    def matches(self, boot: Boot) -> bool:
+        if self.category and boot.category != self.category:
+            return False
+        if self.color and boot.color != self.color:
+            return False
+        if self.waterproof is not None and boot.waterproof != self.waterproof:
+            return False
+        if self.safety_toe == "any" and boot.safety_toe == "none":
+            return False
+        if self.safety_toe in ("steel", "composite", "none") and boot.safety_toe != self.safety_toe:
+            return False
+        if self.max_price is not None and boot.price > self.max_price:
+            return False
+        if self.min_price is not None and boot.price < self.min_price:
+            return False
+        return True
 
 class RetrievedItem(BaseModel):
     """One boot returned by one retriever, with the evidence that matched."""
@@ -55,4 +94,3 @@ class RetrievedItem(BaseModel):
     matched_view: str | None = None
     image_hits: int | None = None
 
-    
