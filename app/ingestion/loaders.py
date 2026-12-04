@@ -43,7 +43,7 @@ def loader_for(path_or_url: str | Path) -> BaseLoader:
     if isinstance(path_or_url, str):
         path_or_url = Path(path_or_url)
 
-    if path_or_url.suffix == ".json":
+    if path_or_url.suffix.lower() == ".json":
         return JsonCatalogLoader(str(path_or_url))
     
     raise ValueError(f"Unsupported file type: {path_or_url.suffix}")

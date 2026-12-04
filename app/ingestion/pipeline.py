@@ -20,14 +20,16 @@ from app.embedding.base import ImageEmbedder, TextEmbedder
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 # Add the parent directory to the system path to allow imports from the app package
-# This ensures that the app package can be found even when running this script directly.    
+# This ensures that the app package can be found even when running this script directly.  
+# transform function will handle the ETL process for the boots data.
+# It extracts raw boot data, transforms it into structured Boot and Chunk instances, and persists the processed artifacts.
 def transform(source: str | Path | None = None) -> tuple[list[Boot], list[Chunk]]:
     """Extract + Transform, and persist processed artifacts. No embeddings needed."""
    
     settings = get_settings()
 
     raw = loader_for(source).load()
-    print(raw)
+    #print(raw)
     # Transform raw data into Boot instances
     # Transform raw data into Chunk instances
     boots = [Boot(**b) for b in raw]
@@ -59,7 +61,7 @@ def index(settings: Settings, store: QdrantStore, text_emb: TextEmbedder, img_em
 
     n_images = index_images(settings, store, img_emb, boots)
 
-    print(f"Indexed {len(chunks)} chunks.")
+    #print(f"Indexed {len(chunks)} chunks.")
 
 def index_images(settings: Settings, store: QdrantStore, img_emb: ImageEmbedder, boots: list[Boot],
                  batch_size: int = 32) -> int:

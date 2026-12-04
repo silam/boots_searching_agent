@@ -18,7 +18,8 @@ from app.retrieval.qdrant_store import QdrantStore
 class SearchEngine:
     def __init__(self, store: QdrantStore, text_embedder: TextEmbedder, image_embedder: ImageEmbedder,
                  catalog: dict[str, Boot],
-                 chunks: list[Chunk]):
+                 chunks: list[Chunk],
+                 candidate_k: int = 40):
         self.store = store
         self.text_embedder = text_embedder 
         self.image_embedder = image_embedder
@@ -26,9 +27,7 @@ class SearchEngine:
         self.chunks = chunks
         self.bm25 = BM25Index(chunks)
         self.candidate_k = candidate_k
-        self.rrf_k = rrf_k
-        self.photos_per_boot = photos_per_boot
-        self.image_aggregation = image_aggregation
+       
         self._pool = ThreadPoolExecutor(max_workers=4)
 
      # ------------------------------------------------------------- individual tools

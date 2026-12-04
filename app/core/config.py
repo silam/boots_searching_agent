@@ -19,11 +19,13 @@ class Settings(BaseSettings):
     clip_model: str = "ViT-B-32"
     clip_pretrained: str = "laion2b_s34b_b79k"
     cors_origins: str = "*"             # comma-separated list in production
+    candidate_k: int = 40        # how many chunks each retriever
+
     
         
         
         
-        # ---- LLM (Anthropic). No key -> deterministic rule-based fallback, so demos never break.
+    # ---- LLM (Anthropic). No key -> deterministic rule-based fallback, so demos never break.
        
     anthropic_api_key: str | None = None
     llm_model: str = "claude-haiku-5-5"
