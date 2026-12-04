@@ -28,7 +28,7 @@ def transform(source: str | Path | None = None) -> tuple[list[Boot], list[Chunk]
    
     settings = get_settings()
 
-    raw = loader_for(source).load()
+    raw = loader_for(source or settings.raw_dir / "catalog.json").load()
     #print(raw)
     # Transform raw data into Boot instances
     # Transform raw data into Chunk instances

@@ -3,13 +3,13 @@
 
 
 
-from typing import Any
+from typing import Any, TypedDict
+import base64
+import io
 
-from huggingface_hub import Agent
+from PIL import Image
 from app.agent.llm import LLMClient, LLMUsage
 from langgraph.graph import END, StateGraph
-
-from torch import chunk
 
 from app.core.config import Settings
 
@@ -20,34 +20,26 @@ from app.guardrails.input_guard import check_query
 from app.retrieval.search_engine import SearchEngine, RetrievalPlan
 
 
-class AgentState:
-    def __init__(self):
-        self.query: str | None = None
-        self.images: list[any] | None = None
-        self.mode : str | None = None
-        self.blocked: bool | None = None
-        self.safe_query: str | None = None  
-        self.answer: str | None = None
-        self.allowed: bool | None = None
-        self.results: list[Chunk] | None = None
-        
-
-
-        self.current_boot: Boot | None = None
-        self.current_chunk: Chunk | None = None     
-        self.results: list[Chunk] | None = None
-        self.error: str | None = None
-        self.metadata: dict[str, Any] | None = None
-        self.timestamp: float | None = None
-        self.page: int | None = None
-        self.limit: int | None = None
-        self.sort_by: str | None = None
-        self.filters: dict[str, Any] | None = None
-        self.sort_order: str | None = None
-        self.total_results: int | None = None
-        self.execution_time: float | None = None
-        self.success: bool | None = None
-        self.query_embedding: list[float] | None = None
+class AgentState(TypedDict, total=False):
+    # LangGraph builds its state channels from these class-level annotations; keys not
+    # declared here are dropped from the input and never reach the nodes.
+    query: str
+    images: list[Any]
+    mode: str
+    user_filters: Filters
+    top_k: int
+    variant: str
+    trace: list
+    usage: LLMUsage
+    tools: list[str]
+    weights: dict[str, float]
+    filters: Any
+    blocked: bool
+    safe_query: str
+    answer: str
+    results: list
+    retriever_counts: dict[str, int]
+    attempts: int
 
 
 
@@ -77,8 +69,11 @@ class BootSearchAgent:
     # --------------------------------------------------------------------------------------------------------
     # Retrieves relevant chunks from the search engine based on the query and updates the state accordingly.
     def retrieve(self, state: AgentState) -> AgentState:
-        plan = RetrievalPlan(query=state["query"], images=state.get("images") or [], tools=state["tools"],
-                             weights=state["weights"], filters=state["filters"], top_k=state.get("top_k", 8))
+        plan = RetrievalPlan(query=state.get("safe_query") or state.get("query", ""),
+                             images=[_to_pil(i) for i in state.get("images") or []],
+                             tools=state.get("tools") or _default_tools(state),
+                             weights=state.get("weights") or {}, filters=state.get("user_filters"),
+                             top_k=state.get("top_k", 8))
 
         raw, latencies = self.engine.retrieve(plan)
         results = self.engine.fuse(raw, plan)
@@ -88,9 +83,6 @@ class BootSearchAgent:
                     "retriever_counts": counts, 
                     "attempts": state.get("attempts", 0) + 1
                }
-
-
-        return state
 
 
     def generate(self, state: AgentState) -> AgentState:
@@ -133,3 +125,25 @@ def _as_list(images) -> list:
     if images is None:
         return []
     return list(images) if isinstance(images, (list, tuple)) else [images]
+
+
+def _to_pil(img) -> Image.Image:
+    """Accept a PIL image or a base64 string (optionally a data: URL)."""
+    if isinstance(img, Image.Image):
+        return img
+    data = img.split(",", 1)[1] if img.startswith("data:") else img
+    data = "".join(data.split())
+    data += "=" * (-len(data) % 4)
+    try:
+        return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+    except Exception as e:
+        raise ValueError("image is not valid base64-encoded PNG/JPEG/WEBP data") from e
+
+
+def _default_tools(state) -> list[str]:
+    tools = ["keyword", "semantic"] if state.get("query") else []
+    if state.get("images"):
+        tools.append("image")
+    return tools
+
+

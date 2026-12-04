@@ -1,6 +1,6 @@
 from qdrant_client import QdrantClient, models
 import numpy as np
-from app.core.models import Boot, Chunk, ProductImage
+from app.core.models import Boot, Chunk, Filters, ProductImage, RetrievedItem
 import uuid
 
 _NS = uuid.UUID("12345678-1234-5678-1234-567812345678")  # Namespace for UUID generation
@@ -99,3 +99,58 @@ class QdrantStore:
             for (b, im), v in zip(pairs, vectors)
         ]
         self.client.upsert(self.image_collection, points=points, wait=True)
+
+    # ------------------------------------------------------------------ search
+    @staticmethod
+    def _qfilter(filters: Filters | None) -> models.Filter | None:
+        if filters is None or filters.is_empty():
+            return None
+        must = []
+        if filters.category:
+            must.append(models.FieldCondition(key="category", match=models.MatchValue(value=filters.category)))
+        if filters.color:
+            must.append(models.FieldCondition(key="color", match=models.MatchValue(value=filters.color)))
+        if filters.waterproof is not None:
+            must.append(models.FieldCondition(key="waterproof", match=models.MatchValue(value=filters.waterproof)))
+        if filters.safety_toe == "any":
+            must.append(models.FieldCondition(key="safety_toe", match=models.MatchExcept(**{"except": ["none"]})))
+        elif filters.safety_toe:
+            must.append(models.FieldCondition(key="safety_toe", match=models.MatchValue(value=filters.safety_toe)))
+        if filters.max_price is not None or filters.min_price is not None:
+            must.append(models.FieldCondition(key="price", range=models.Range(lte=filters.max_price,
+                                                                              gte=filters.min_price)))
+        return models.Filter(must=must)
+
+    def search_text(self, vector: np.ndarray, filters: Filters | None, k: int, over_fetch: int = 3) -> list[RetrievedItem]:
+        """Nearest chunks, collapsed to the best chunk per boot."""
+        hits = self.client.query_points(self.text_collection, query=vector.tolist(), query_filter=self._qfilter(filters),
+                                        limit=k * over_fetch, with_payload=True).points
+        best: dict[str, RetrievedItem] = {}
+        for h in hits:
+            bid = h.payload["boot_id"]
+            if bid not in best:
+                best[bid] = RetrievedItem(boot_id=bid, score=float(h.score), source="text_vector",
+                                          evidence=h.payload.get("text"))
+        return list(best.values())[:k]
+
+    def search_images(self, vector: np.ndarray, filters: Filters | None, k: int, source: str = "image_vector",
+                      photos_per_boot: int = 3, aggregation: str = "max",
+                      exclude_paths: list[str] | None = None) -> list[RetrievedItem]:
+        """Nearest photos, grouped by boot. `aggregation` is "max" (best photo) or "mean" (top photos averaged)."""
+        qfilter = self._qfilter(filters)
+        if exclude_paths:
+            exclude = models.Filter(must_not=[models.FieldCondition(key="path", match=models.MatchAny(any=exclude_paths))])
+            qfilter = models.Filter(must=(qfilter.must if qfilter else None), must_not=exclude.must_not)
+        hits = self.client.query_points(self.image_collection, query=vector.tolist(), query_filter=qfilter,
+                                        limit=k * photos_per_boot, with_payload=True).points
+        grouped: dict[str, list] = {}
+        for h in hits:
+            grouped.setdefault(h.payload["boot_id"], []).append(h)
+        items = []
+        for bid, hs in grouped.items():
+            top = hs[:photos_per_boot]
+            score = max(h.score for h in top) if aggregation == "max" else sum(h.score for h in top) / len(top)
+            items.append(RetrievedItem(boot_id=bid, score=float(score), source=source,
+                                       matched_image=top[0].payload.get("path"),
+                                       matched_view=top[0].payload.get("view"), image_hits=len(hs)))
+        return sorted(items, key=lambda i: i.score, reverse=True)[:k]
