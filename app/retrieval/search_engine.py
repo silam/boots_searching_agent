@@ -7,9 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel
 from pydantic import ConfigDict
 
-from app.core.models import Chunk, Boot, RetrievedItem
+from app.core.models import Chunk, Boot, Filters, RetrievedItem
 from app.embedding.base import ImageEmbedder, TextEmbedder
 from PIL import Image
+from app.retrieval.bm25_index import BM25Index
 from app.retrieval.qdrant_store import QdrantStore  
 
 from app.retrieval.qdrant_store import QdrantStore

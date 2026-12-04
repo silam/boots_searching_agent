@@ -2,7 +2,6 @@ from pydantic import BaseModel, Field
 
 from app.core.models import Boot
 from app.core.models import Boot, Filters, SearchMode
-from app.core.models import ResultItem
 
 # Request and response schemas for the REST API. These define the structure of the data exchanged between the client and server, and are used to generate OpenAPI documentation.
 # Each class below represents a specific request or response structure used in the API.

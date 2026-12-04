@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, field_validator
 
 Category = Literal["work", "hiking", "western", "chelsea", "rain", "logger"]
 SafetyToe = Literal["steel", "composite", "none"]
-
+SearchMode = Literal["auto", "keyword", "semantic", "image", "hybrid"]
 
 class ProductImage(BaseModel):
     """One product photo. A boot has many (side, front, back, sole, top, close-ups...)."""
