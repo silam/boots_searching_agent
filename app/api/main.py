@@ -1,9 +1,11 @@
+import time
+import uuid
 from contextlib import asynccontextmanager
-from fastapi import APIRouter, FastAPI, Request
-from open_clip import transform
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.agent.llm import LLMClient
-from app.api.schemas import SearchRequest, SearchResponse
+from app.api.schemas import ResultItem, SearchRequest, SearchResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.agent.graph import BootSearchAgent
@@ -37,6 +39,8 @@ app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.co
 
 
 app.router.lifespan_context = lifespan
+
+app.mount("/images", StaticFiles(directory=settings.raw_dir / "images"), name="images")
     
 router = APIRouter()
 
@@ -48,20 +52,33 @@ def health():
 # ------------------------------------------------------------------ search
 @router.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest, request: Request):
-    # Implement the search logic here
-    images, image_hashes = [], []
-    if req.image_base64:
-        images.append(req.image_base64)
-    if req.images_base64:
-        images.extend(req.images_base64)
-
-
+    t0 = time.perf_counter()
+    # Swagger UI pre-fills string fields with the literal "string"; treat it and blanks as "no image".
+    images = [i for i in [req.image_base64, *req.images_base64] if i and i.strip() and i.strip() != "string"]
 
     # ---------------- run the agent
-    out = state.agent.run(query=req.query, images=images, mode=req.mode, user_filters=req.filters,
-                          top_k=req.top_k, variant="A")
-    #print(out)
-    return {"results": out.results if out.results else []}  # Replace with actual search results
+    try:
+        out = state.agent.run(query=req.query, images=images, mode=req.mode, user_filters=req.filters,
+                              top_k=req.top_k, variant="A")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    catalog = state.agent.engine.catalog
+    results = []
+    for r in out.get("results") or []:
+        boot = catalog[r.boot_id]
+        gallery = [f"/images/{im.path.removeprefix('images/')}" for im in boot.images]
+        matched = f"/images/{r.matched_image.removeprefix('images/')}" if r.matched_image else None
+        results.append(ResultItem(
+            boot=boot, score=r.score, sources=r.sources, evidence=r.evidence,
+            image_url=matched or (gallery[0] if gallery else None),
+            matched_view=r.matched_view, image_urls=gallery))
+
+    return SearchResponse(
+        request_id=uuid.uuid4().hex, answer=out.get("answer", ""), results=results,
+        filters_applied=req.filters.model_dump(exclude_none=True),
+        tools_used=list((out.get("retriever_counts") or {}).keys()),
+        understood_by="rules", variant="A", latency_ms=(time.perf_counter() - t0) * 1000)
 
 
 

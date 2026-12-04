@@ -23,5 +23,4 @@ def get_engine() -> SearchEngine:
     index(s, store, text_emb, img_emb, boots, chunks, recreate=True)
 
 
-    return SearchEngine(store, text_emb, img_emb, {b.id: b for b in boots}, chunks,
-                        candidate_k=s.candidate_k)
+    return SearchEngine(store, text_emb, img_emb, {b.id: b for b in boots}, chunks)
