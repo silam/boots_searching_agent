@@ -2,6 +2,9 @@
 
 
 from pydantic import BaseModel
+from concurrent.futures import ThreadPoolExecutor
+
+from pydantic import BaseModel
 from pydantic import ConfigDict
 
 from app.core.models import Chunk, Boot, RetrievedItem
@@ -35,7 +38,9 @@ class SearchEngine:
             vec = self.text_embedder.embed_query(query)
             # chunks -> boots aggregation shrinks the list, so over-fetch chunks
             return self.store.search_text(vec, filters, (k or self.candidate_k) * 3)
-    
+
+        # ------------------------------------------------------------- image retrieval
+        # Retrieve items based on image queries
         def image(self, imgs: Image.Image | list[Image.Image], filters: Filters | None = None, k: int | None = None,
                   exclude_paths: list[str] | None = None) -> list[RetrievedItem]:
             imgs = [imgs] if isinstance(imgs, Image.Image) else list(imgs)
@@ -48,7 +53,9 @@ class SearchEngine:
                 for v in vectors
             ]
             return per_query[0] if len(per_query) == 1 else combine_query_images(per_query)
-    
+
+        # ------------------------------------------------------------- text-to-image retrieval
+        # Retrieve items based on text-to-image queries
         def text_to_image(self, query: str, filters: Filters | None = None, k: int | None = None) -> list[RetrievedItem]:
             if not self.image_embedder.supports_text_to_image:
                 return []
