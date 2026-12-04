@@ -18,3 +18,9 @@ precedence. Keep the token private and do not commit `.env`.
 "version": "1.0.0"
 }
 ```
+
+
+### ui:              ## run the Streamlit UI on :8501
+```
+	API_URL=$${API_URL:-http://localhost:8000} streamlit run ui/streamlit_app.py
+```
