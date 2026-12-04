@@ -1,44 +1,45 @@
 
 
 from pathlib import Path
+from pydantic_settings import BaseSettings
 
 
-class Settings():
-    def __init__(self):
-        self.debug = True
-        self.database_url = "sqlite:///./test.db"
+class Settings(BaseSettings):
+    debug: bool = True
+    database_url: str = "sqlite:///./test.db"
 
-        self.secret_key = "supersecretkey"
-        self.algorithm = "HS256"
-        self.access_token_expire_minutes = 30
-        self.refresh_token_expire_minutes = 1440  # 1 day
-        self.chunk_size = 320
-        self.chunk_overlap = 60
-        self.embedding_backend = "clip"
-        self.text_model = "sentence-transformers/all-MiniLM-L6-v2"
-        self.clip_model = "ViT-B-32"
-        self.clip_pretrained = "laion2b_s34b_b79k"
-        
+    secret_key: str = "supersecretkey"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_minutes: int = 1440  # 1 day
+    chunk_size: int = 320
+    chunk_overlap: int = 60
+    embedding_backend: str = "clip"
+    text_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    clip_model: str = "ViT-B-32"
+    clip_pretrained: str = "laion2b_s34b_b79k"
+    cors_origins: str = "*"             # comma-separated list in production
+    
         
         
         
         # ---- LLM (Anthropic). No key -> deterministic rule-based fallback, so demos never break.
        
-        self.anthropic_api_key: str | None = None
-        self.llm_model: str = "claude-haiku-5-5"
-        self.llm_max_tokens: int = 600
-        self.llm_timeout_s: float = 20.0
+    anthropic_api_key: str | None = None
+    llm_model: str = "claude-haiku-5-5"
+    llm_max_tokens: int = 600
+    llm_timeout_s: float = 20.0
 
 
-        # ---- vector DB (Qdrant)
-        # ":memory:" -> embedded, in-process Qdrant (tests / quick demo)
-        # "http://qdrant:6333" -> Docker Compose service; "https://xxx.cloud.qdrant.io" -> Qdrant Cloud
-        self.qdrant_url: str = ":memory:"    
-        self.qdrant_api_key: str | None = None
-        self.text_collection: str = "boot_text_chunks"
-        self.image_collection: str = "boot_images"
-        # ---- directories for raw and processed data
-        self.data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
+    # ---- vector DB (Qdrant)
+    # ":memory:" -> embedded, in-process Qdrant (tests / quick demo)
+    # "http://qdrant:6333" -> Docker Compose service; "https://xxx.cloud.qdrant.io" -> Qdrant Cloud
+    qdrant_url: str = ":memory:"    
+    qdrant_api_key: str | None = None
+    text_collection: str = "boot_text_chunks"
+    image_collection: str = "boot_images"
+    # ---- directories for raw and processed data
+    data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
 
     @property
     # Directory for raw data files.
