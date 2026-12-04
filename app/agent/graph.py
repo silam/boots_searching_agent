@@ -16,13 +16,21 @@ from app.core.config import Settings
 from app.core.models import Boot, Chunk
 from app.embedding.base import TextEmbedder, ImageEmbedder
 from app.retrieval.qdrant_store import QdrantStore
+from app.guardrails.input_guard import check_query
+from app.retrieval.search_engine import SearchEngine, RetrievalPlan
+
 
 class AgentState:
     def __init__(self):
         self.query: str | None = None
         self.images: list[any] | None = None
         self.mode : str | None = None
-
+        self.blocked: bool | None = None
+        self.safe_query: str | None = None  
+        self.answer: str | None = None
+        self.allowed: bool | None = None
+        self.results: list[Chunk] | None = None
+        
 
 
         self.current_boot: Boot | None = None
@@ -43,16 +51,6 @@ class AgentState:
 
 
 
-class SearchEngine:
-    def __init__(self, store: QdrantStore, text_embedder: TextEmbedder, image_embedder: ImageEmbedder,
-                 catalog: dict[str, Boot],
-                 chucks: list[Chunk]):
-        self.store = store
-        self.text_embedder = text_embedder 
-        self.image_embedder = image_embedder
-        self.catalog = catalog
-        self.chucks = chucks
-
 
 class BootSearchAgent:
     def __init__(self, engine: SearchEngine, llm: LLMClient, settings: Settings):
@@ -63,6 +61,59 @@ class BootSearchAgent:
 
         self.graph = self._build_graph()
 
+
+    # Validates the input query and updates the state with the allowed status and sanitized query.
+    def input(self, state: AgentState)->AgentState:
+
+        check = check_query(state.get("query",""), self.settings.max_query_length)
+        
+        if not check.allowed:
+            return {"blocked": True, "safe_query": check.text, "results": [],
+                    "answer": "Sorry, I can only help with finding boots. Please describe what you're looking for."}
+        else:
+            return {"blocked": False, "safe_query": check.text, "results": [], "answer": ""}
+
+
+    # --------------------------------------------------------------------------------------------------------
+    # Retrieves relevant chunks from the search engine based on the query and updates the state accordingly.
+    def retrieve(self, state: AgentState) -> AgentState:
+        plan = RetrievalPlan(query=state["query"], images=state.get("images") or [], tools=state["tools"],
+                             weights=state["weights"], filters=state["filters"], top_k=state.get("top_k", 8))
+
+        raw, latencies = self.engine.retrieve(plan)
+        results = self.engine.fuse(raw, plan)
+        counts = {k: len(v) for k, v in raw.items()}
+        return {
+                    "results": results, 
+                    "retriever_counts": counts, 
+                    "attempts": state.get("attempts", 0) + 1
+               }
+
+
+        return state
+
+
+    def generate(self, state: AgentState) -> AgentState:
+        return state
+
+
+    def output(self, state: AgentState) -> AgentState:
+        return state
+
+
+    
     def _build_graph(self) -> dict[str, Any]:
         g = StateGraph(AgentState)
+        g.add_node("input", self.input)
+        g.add_node("retrieve", self.retrieve)
+        g.add_node("generate", self.generate)
+        g.add_node("output", self.output)
+
+
+        g.add_edge("input", "retrieve")
+        g.add_edge("retrieve", "generate")
+        g.add_edge("generate", "output")
+
+        g.set_start("input")
+        return g
 

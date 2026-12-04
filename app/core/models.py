@@ -42,3 +42,17 @@ class Chunk(BaseModel):
     boot_id: str
     section: Literal["profile", "description", "reviews"]
     text: str
+
+
+class RetrievedItem(BaseModel):
+    """One boot returned by one retriever, with the evidence that matched."""
+    boot_id: str
+    score: float
+    source: Literal["bm25", "text_vector", "image_vector", "clip_text_to_image"]
+    evidence: str | None = None
+    # image retrievers only: which of the boot's photos matched best, and how many matched
+    matched_image: str | None = None
+    matched_view: str | None = None
+    image_hits: int | None = None
+
+    
