@@ -4,11 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from pydantic import BaseModel, ConfigDict
 
-from app.core.models import Boot, Chunk, Filters, RetrievedItem
+from app.core.models import Boot, Chunk, Filters, RetrievedItem, SearchResult
 from app.embedding.base import ImageEmbedder, TextEmbedder
 from app.retrieval.bm25_index import BM25Index
 from app.retrieval.qdrant_store import QdrantStore
-
+from app.retrieval.fusion import reciprocal_rank_fusion
 
 class RetrievalPlan(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -63,6 +63,13 @@ class SearchEngine:
         self._pool = ThreadPoolExecutor(max_workers=4)
 
     # ------------------------------------------------------------- individual tools
+    # ------------------------------------------------------------- keyword search
+    # Performs a keyword-based search using the BM25 index.
+    #
+    # query: The search query string.
+    # filters: Optional filters to apply to the search results.
+    # k: The maximum number of results to return.
+    # Returns a list of retrieved items.
     def keyword(self, query: str, filters: Filters | None = None, k: int | None = None) -> list[RetrievedItem]:
         return self.bm25.search(query, k or self.candidate_k, filters, self.catalog)
 
@@ -84,6 +91,12 @@ class SearchEngine:
         ]
         return per_query[0] if len(per_query) == 1 else combine_query_images(per_query)
 
+    # ------------------------------------------------------------- orchestration
+    # Runs the retrieval plan using the available tools and returns the results and latencies.
+    # plan: The retrieval plan specifying which tools to use and the query/images to search for.
+    # Returns a tuple containing:
+    # - A dictionary mapping each tool to its retrieved items.
+    # - A dictionary mapping each tool to its latency in milliseconds.
     def text_to_image(self, query: str, filters: Filters | None = None, k: int | None = None) -> list[RetrievedItem]:
         if not self.image_embedder.supports_text_to_image:
             return []
@@ -91,6 +104,15 @@ class SearchEngine:
         return self.store.search_images(vec, filters, k or self.candidate_k, source="clip_text_to_image",
                                         photos_per_boot=self.photos_per_boot, aggregation=self.image_aggregation)
 
+    # ------------------------------------------------------------- available tools
+    # Returns a list of tools that are currently available for use.
+    #
+    def available_tools(self) -> list[str]:
+        tools = ["keyword", "semantic", "image"]
+        if self.image_embedder.supports_text_to_image:
+            tools.append("text_to_image")
+        return tools
+    
     # ------------------------------------------------------------- orchestration
     def retrieve(self, plan: RetrievalPlan) -> tuple[dict[str, list[RetrievedItem]], dict[str, float]]:
         """Run the selected retrievers in parallel. Returns (results per tool, latency ms per tool)."""
@@ -113,17 +135,16 @@ class SearchEngine:
         return results, latencies
 
     # ------------------------------------------------------------- fusion
-    def fuse(self, raw: dict[str, list[RetrievedItem]], plan: RetrievalPlan) -> list[FusedItem]:
-        """Weighted reciprocal-rank fusion of the per-tool rankings into one boot ranking."""
-        fused: dict[str, FusedItem] = {}
-        for tool, items in raw.items():
-            weight = plan.weights.get(tool, 1.0)
-            for rank, item in enumerate(items):
-                f = fused.setdefault(item.boot_id, FusedItem(boot_id=item.boot_id, score=0.0, sources=[]))
-                f.score += weight / (self.rrf_k + rank + 1)
-                if tool not in f.sources:
-                    f.sources.append(tool)
-                f.evidence = f.evidence or item.evidence
-                f.matched_image = f.matched_image or item.matched_image
-                f.matched_view = f.matched_view or item.matched_view
-        return sorted(fused.values(), key=lambda f: f.score, reverse=True)[:plan.top_k]
+    def fuse(self, results: dict[str, list[RetrievedItem]], plan: RetrievalPlan) -> list[SearchResult]:
+        fused = reciprocal_rank_fusion(results, plan.weights, self.rrf_k)
+        out: list[SearchResult] = []
+        for boot_id, score, sources, evidence, photo in fused:
+            boot = self.catalog.get(boot_id)
+            if boot is None or not plan.filters.matches(boot):   # final safety net for every retriever
+                continue
+            out.append(SearchResult(boot=boot, score=round(score, 5), sources=sources, evidence=evidence,
+                                    matched_image=photo[0] if photo else None,
+                                    matched_view=photo[1] if photo else None))
+            if len(out) >= plan.top_k:
+                break
+        return out

@@ -82,8 +82,12 @@ def search(req: SearchRequest, request: Request):
 
     # ---------------- run the agent
     try:
-        out = state.agent.run(query=req.query, images=images, mode=req.mode, user_filters=req.filters,
-                              top_k=req.top_k, variant="A")
+        out = state.agent.run(query=req.query, 
+                              images=images, 
+                              mode=req.mode, 
+                              user_filters=req.filters,
+                              top_k=req.top_k, 
+                              variant="A")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

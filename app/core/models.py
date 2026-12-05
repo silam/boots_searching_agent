@@ -94,3 +94,11 @@ class RetrievedItem(BaseModel):
     matched_view: str | None = None
     image_hits: int | None = None
 
+class SearchResult(BaseModel):
+    """Final fused result returned to the client."""
+    boot: Boot
+    score: float
+    sources: list[str]
+    evidence: str | None = None
+    matched_image: str | None = None   # best-matching photo when an image retriever found this boot
+    matched_view: str | None = None

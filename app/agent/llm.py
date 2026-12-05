@@ -2,7 +2,8 @@
 from dataclasses import dataclass, field
 import time #dataclass and field come from the built-in dataclasses module. They help you create classes that store data without writing repetitive code.
 from app.core.config import Settings
-
+import json
+import re
 
 class LLMClient:
     def __init__(self, settings: Settings):
@@ -40,6 +41,23 @@ class LLMClient:
         usage.cost_usd += (resp.usage.input_tokens * self.settings.llm_input_cost_per_mtok
                            + resp.usage.output_tokens * self.settings.llm_output_cost_per_mtok) / 1e6
         return "".join(block.text for block in resp.content if block.type == "text")
+
+    # Completes the user input and attempts to parse the response as JSON. 
+    # Returns a dictionary if successful, None otherwise.
+    def complete_json(self, system: str, user: str, usage: LLMUsage) -> dict | None:
+        # Attempt to complete the user input and parse it as JSON.
+        # Call the complete method to get the LLM's response as text.
+        # Get the LLM's response as text.
+        # If the response is empty, return None.
+        text = self.complete(system, user, usage, max_tokens=300)
+        if not text:
+            return None
+        match = re.search(r"\{.*\}", text, re.S)   # tolerate stray prose / code fences
+        try:
+            return json.loads(match.group()) if match else None
+        except json.JSONDecodeError:
+            usage.errors.append("JSONDecodeError")
+            return None
 
             
 # LLM client and usage tracking classes

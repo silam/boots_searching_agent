@@ -18,7 +18,8 @@ from app.embedding.base import TextEmbedder, ImageEmbedder
 from app.retrieval.qdrant_store import QdrantStore
 from app.guardrails.input_guard import check_query
 from app.retrieval.search_engine import SearchEngine, RetrievalPlan
-from app.agent.prompts import ANSWER_SYSTEM, format_catalog_context
+from app.agent.prompts import ANSWER_SYSTEM, QUERY_UNDERSTANDING_SYSTEM, format_catalog_context
+from app.agent.query_parser import parse_query
 
 class AgentState(TypedDict, total=False):
     # LangGraph builds its state channels from these class-level annotations; keys not
@@ -56,19 +57,89 @@ class BootSearchAgent:
 
     # Validates the input query and updates the state with the allowed status and sanitized query.
     def input(self, state: AgentState)->AgentState:
-
+        print("Input state:", state)
         check = check_query(state.get("query",""), self.settings.max_query_length)
         
         if not check.allowed:
             return {"blocked": True, "safe_query": check.text, "results": [],
                     "answer": "Sorry, I can only help with finding boots. Please describe what you're looking for."}
         else:
-            return {"blocked": False, "safe_query": check.text, "results": [], "answer": ""}
+            return {"blocked": False, "safe_query": check.text}
+            
+
+    # ================================================================ understanding
+    # Understand node: parse and interpret the user's query to determine search intent and filters
+    def understand(self, state: AgentState) -> AgentState:
+        print("Understand state:", state)
+        # Extract relevant information from the state for query understanding
+        query, images, mode = state["safe_query"], state.get("images") or [], state.get("mode", "auto")
+        
+        
+        # Initialize usage tracking for the LLM
+        usage = state.get("usage") or LLMUsage()
+
+        # Get the list of available tools for the agent to use
+        available = self.engine.available_tools()
 
 
+        parsed = parse_query(query) if query else {"search_text": "", "filters": Filters(), "intent": "visual",
+                                                   "needs_clarification": False, "clarifying_question": None}
+        understood_by = "rules"
+        # Only spend LLM tokens when the agent is choosing the strategy (auto mode) and there is text
+        if mode == "auto" and query and self.llm.available:
+            # Use the LLM to further interpret the query and potentially refine the parsed result
+            data = self.llm.complete_json(QUERY_UNDERSTANDING_SYSTEM, f"<query>{query}</query>", usage)
+            if data:
+                try:
+                    parsed = {
+                        "search_text": data.get("search_text") or query,
+                        "filters": Filters(**{k: v for k, v in (data.get("filters") or {}).items() if v is not None}),
+                        "intent": data.get("intent", "describe"),
+                        "needs_clarification": bool(data.get("needs_clarification")),
+                        "clarifying_question": data.get("clarifying_question"),
+                    }
+                    understood_by = "llm"
+                except Exception:   # schema violation -> keep the rule-based parse
+                    usage.errors.append("LLMSchemaError")
+
+        # Explicit UI filters always override inferred ones
+        filters = parsed["filters"].model_copy(update={
+            k: v for k, v in (state.get("user_filters") or Filters()).model_dump().items() if v is not None})
+
+        # ---- tool selection + weights (the "planning" step)
+        if mode == "keyword":
+            tools, weights = ["keyword"], {}
+        elif mode == "semantic":
+            tools, weights = ["semantic"] + (["text_to_image"] if "text_to_image" in available else []), {"text_to_image": 0.5}
+        elif mode == "image":
+            tools, weights = ["image"], {}
+        else:  # auto / hybrid
+            tools, weights = [], {}
+            if images:
+                tools.append("image")
+                weights["image"] = 1.5 if query else 1.0      # the photos are the strongest signal
+            if query:
+                tools += ["keyword", "semantic"]
+                if parsed["intent"] == "keyword_lookup":
+                    weights.update(keyword=2.0, semantic=0.5)  # SKU / exact term: trust BM25
+                if "text_to_image" in available and (parsed["intent"] == "visual" or filters.color):
+                    tools.append("text_to_image")
+                    weights["text_to_image"] = 0.7
+        if mode != "auto":
+            understood_by = f"explicit-mode:{mode}" if mode != "hybrid" else understood_by
+
+        return {
+            "filters": filters, "search_text": parsed["search_text"] or query, "intent": parsed["intent"],
+            "tools": tools, "weights": weights, "usage": usage, "attempts": 0, "relaxed": [],
+            "clarifying_question": parsed["clarifying_question"] if parsed["needs_clarification"] and not images else None,
+            "understood_by": understood_by,
+            
+        }
+    
     # --------------------------------------------------------------------------------------------------------
     # Retrieves relevant chunks from the search engine based on the query and updates the state accordingly.
     def retrieve(self, state: AgentState) -> AgentState:
+        print("Retrieve state:", state )
         plan = RetrievalPlan(query=state.get("safe_query") or state.get("query", ""),
                              images=[_to_pil(i) for i in state.get("images") or []],
                              tools=state.get("tools") or _default_tools(state),
@@ -83,6 +154,12 @@ class BootSearchAgent:
                     "retriever_counts": counts, 
                     "attempts": state.get("attempts", 0) + 1
                }
+
+    # ================================================================ reflection
+    # Reflect node: if the search results are unsatisfactory, relax filters and retry
+    # The reflect node examines the current state and decides whether to retry with relaxed filters or give up.
+    def reflect(self, state: AgentState) -> AgentState:
+        print(f"reflect state: {state}")
 
     # # ------------------------------------------------------------------ catalog context formatter
     # # Formats the catalog search results into a compact string suitable for LLM context.
@@ -113,27 +190,28 @@ class BootSearchAgent:
     #     return "Here are the best matches:\n" + "\n".join(lines)
 
     def generate(self, state: AgentState) -> AgentState:
-
-        results, usage = state["results"], state["usage"]
-        print(f"Results: {results}, Usage: {usage}")
-        variant = "A"
-        answer = None
-        if results and self.llm.available and state["safe_query"]:
-            n_photos = len(state.get("images") or [])
-            photo_note = f"The shopper also uploaded {n_photos} reference photo(s)." if n_photos else ""
-            user_msg = (f"Shopper request: <query>{state['safe_query']}</query>\n"
-                        f"{photo_note}\n"
-                        f"{format_catalog_context(results[:5])}")
+        print("Generate state:", state)
+        return state
+        # results, usage = state["results"], state["usage"]
+        # print(f"Results: {results}, Usage: {usage}")
+        # variant = "A"
+        # answer = None
+        # if results and self.llm.available and state["safe_query"]:
+        #     n_photos = len(state.get("images") or [])
+        #     photo_note = f"The shopper also uploaded {n_photos} reference photo(s)." if n_photos else ""
+        #     user_msg = (f"Shopper request: <query>{state['safe_query']}</query>\n"
+        #                 f"{photo_note}\n"
+        #                 f"{format_catalog_context(results[:5])}")
             
-            answer = self.llm.complete(ANSWER_SYSTEM.get(variant, ANSWER_SYSTEM["A"]), 
-                                       user_msg, 
-                                       usage)
+        #     answer = self.llm.complete(ANSWER_SYSTEM.get(variant, ANSWER_SYSTEM["A"]), 
+        #                                user_msg, 
+        #                                usage)
         
-        source = "llm" if answer else "template"
-        if not answer:
-            answer = self.template_answer(state)
-        print(answer)
-        return {"answer": answer.strip()}
+        # source = "llm" if answer else "template"
+        # if not answer:
+        #     answer = self.template_answer(state)
+        # print(answer)
+        # return {"answer": answer.strip()}
 
 
 
@@ -146,12 +224,16 @@ class BootSearchAgent:
         g = StateGraph(AgentState)
         g.add_node("input", self.input)
         g.add_node("retrieve", self.retrieve)
+        g.add_node("reflect", self.reflect)
+        g.add_node("understand", self.understand)
         g.add_node("generate", self.generate)
         g.add_node("output", self.output)
 
         g.set_entry_point("input")
-        g.add_edge("input", "retrieve")
-        g.add_edge("retrieve", "generate")
+        g.add_edge("input", "understand")
+        g.add_edge("understand", "retrieve")
+        g.add_edge("retrieve", "reflect")
+        g.add_edge("reflect", "generate")   
         g.add_edge("generate", "output")
         g.add_edge("output", END) 
 
