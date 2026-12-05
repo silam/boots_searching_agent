@@ -44,6 +44,16 @@ class QdrantStore:
         self.text_collection = text_collection
         self.image_collection = image_collection
 
+    # - Count the number of points in a collection. Returns 0 if the collection does not exist.
+    # - Ensure that the necessary Qdrant collections exist, creating them if they do not.
+    #   If `recreate` is True, existing collections will be deleted and recreated.  
+    # 
+    def count(self, collection: str) -> int:
+        if not self.client.collection_exists(collection):
+            return 0
+        return self.client.count(collection, exact=True).count
+
+
     def ensure_db_collections(self, text_dim: int, image_dim: int, recreate: bool = False) -> None:
         """Create (or recreate) the text and image collections."""
         for name, dim in ((self.text_collection, text_dim), (self.image_collection, image_dim)):

@@ -34,14 +34,24 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
               description="Agentic multimodal boot search")
 
+   
+# ------------------------------------------------------------------ CORS middleware
+# Configures Cross-Origin Resource Sharing (CORS) to allow requests from specified origins.
+# This allows the frontend to make requests to the API from different origins.
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
                    allow_methods=["*"], allow_headers=["*"])
 
 
 app.router.lifespan_context = lifespan
 
+# ------------------------------------------------------------------ static files
+# Serves static files such as boot images from the specified directory.
 app.mount("/images", StaticFiles(directory=settings.raw_dir / "images"), name="images")
-    
+
+# ------------------------------------------------------------------ API router
+# Defines the API endpoints for the application.    
+# The router is used to define and group related API endpoints, which are then included in the main FastAPI app.
+
 router = APIRouter()
 
 # ------------------------------------------------------------------ health
@@ -57,6 +67,11 @@ def get_boot(boot_id: str):
     if not boot:
         raise HTTPException(404, "Boot not found")
     return boot
+# ------------------------------------------------------------------ list boots
+# Lists boots in the catalog, limited by the `limit` query parameter.
+@router.get("/boots", tags=["catalog"])
+def list_boots(limit: int = 100):
+    return list(state.agent.engine.catalog.values())[:limit]
 
 # ------------------------------------------------------------------ readiness check
 @router.get("/ready", tags=["ops"])
@@ -72,6 +87,13 @@ def ready():
         "llm": state.agent.llm.model if state.agent.llm.available else "disabled (rule-based fallback)"
         
     }
+
+def _image_url(boot, matched_path: str | None) -> str | None:
+    """URL of the photo to show for a result: the one that matched the query photo(s), if any."""
+    if not boot.images:
+        return None
+    idx = next((i for i, im in enumerate(boot.images) if im.path == matched_path), 0)
+    return f"/boots/{boot.id}/images/{idx}"
 
 # ------------------------------------------------------------------ search
 @router.post("/search", response_model=SearchResponse)
@@ -91,25 +113,49 @@ def search(req: SearchRequest, request: Request):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    catalog = state.agent.engine.catalog
-    results = []
-    for r in out.get("results") or []:
-        boot = catalog[r.boot_id]
-        gallery = [f"/images/{im.path.removeprefix('images/')}" for im in boot.images]
-        matched = f"/images/{r.matched_image.removeprefix('images/')}" if r.matched_image else None
-        results.append(ResultItem(
-            boot=boot, score=r.score, sources=r.sources, evidence=r.evidence,
-            image_url=matched or (gallery[0] if gallery else None),
-            matched_view=r.matched_view, image_urls=gallery))
-
-    return SearchResponse(
-        request_id=uuid.uuid4().hex, answer=out.get("answer", ""), results=results,
-        filters_applied=req.filters.model_dump(exclude_none=True),
-        tools_used=list((out.get("retriever_counts") or {}).keys()),
-        understood_by="rules", variant="A", latency_ms=(time.perf_counter() - t0) * 1000)
+    usage = out.get("usage")
+    results = out.get("results", [])
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
 
 
+    body = SearchResponse(
+        request_id=rid,
+        answer=out.get("answer", ""),
+        results=[ResultItem(boot=r.boot, score=r.score, sources=r.sources, evidence=r.evidence,
+                            image_url=_image_url(r.boot, r.matched_image), matched_view=r.matched_view,
+                            image_urls=[f"/boots/{r.boot.id}/images/{i}" for i in range(len(r.boot.images))])
+                 for r in results],
+        clarifying_question=out.get("clarifying_question"),
+        filters_applied=out["filters"].model_dump(exclude_none=True) if out.get("filters") else {},
+        relaxed_filters=out.get("relaxed", []),
+        tools_used=out.get("tools", []),
+        understood_by=out.get("understood_by", "blocked"),
+        grounded=out.get("grounded", True),
+        variant="A",
+        latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+        llm={"calls": usage.calls, "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens,
+             "cost_usd": round(usage.cost_usd, 6), "latency_ms": round(usage.latency_ms, 1)} if usage else {},
+        trace=out.get("trace", []),
+    ).model_dump(mode="json")
 
+    return body
+
+    # catalog = state.agent.engine.catalog
+    # results = []
+    # for r in out.get("results") or []:
+    #     boot = catalog[r.boot_id]
+    #     gallery = [f"/images/{im.path.removeprefix('images/')}" for im in boot.images]
+    #     matched = f"/images/{r.matched_image.removeprefix('images/')}" if r.matched_image else None
+    #     results.append(ResultItem(
+    #         boot=boot, score=r.score, sources=r.sources, evidence=r.evidence,
+    #         image_url=matched or (gallery[0] if gallery else None),
+    #         matched_view=r.matched_view, image_urls=gallery))
+
+    # return SearchResponse(
+    #     request_id=uuid.uuid4().hex, answer=out.get("answer", ""), results=results,
+    #     filters_applied=req.filters.model_dump(exclude_none=True),
+    #     tools_used=list((out.get("retriever_counts") or {}).keys()),
+    #     understood_by="rules", variant="A", latency_ms=(time.perf_counter() - t0) * 1000)
 
 
 app.include_router(router)

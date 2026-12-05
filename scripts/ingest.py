@@ -20,7 +20,7 @@ from app.core.config import get_settings
 
 
 def main() -> None:
-    print("Ingesting data...")
+    # print("Ingesting data...")
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", type=str, help="Path to the source file")
@@ -30,11 +30,11 @@ def main() -> None:
     settings = get_settings()
 
     boots, chunks = transform(args.source)
-    print(f"Ingested {len(boots)} boots and {len(chunks)} chunks.")
+    # print(f"Ingested {len(boots)} boots and {len(chunks)} chunks.")
 
     text_emb, img_emb = get_embedders()
 
-    print(f"{settings.text_collection, settings.image_collection}")
+    # print(f"{settings.text_collection, settings.image_collection}")
 
     store = QdrantStore(settings.qdrant_url, settings.qdrant_api_key, settings.text_collection, settings.image_collection)
     index(settings, store, text_emb, img_emb, boots, chunks, recreate=args.recreate)

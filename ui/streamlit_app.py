@@ -91,8 +91,20 @@ with st.sidebar:
 
     st.caption(f"Session `{st.session_state.session_id}` · [API docs]({API_URL}/docs)")
 
+# Collect filter values from the sidebar
+category = st.sidebar.selectbox("Category", ["any", "hiking", "cowboy", "work", "fashion"])
+color = st.sidebar.selectbox("Color", ["any", "black", "brown", "tan", "gray"])
+waterproof = st.sidebar.selectbox("Waterproof", ["any", "yes", "no"])
+safety = st.sidebar.selectbox("Safety toe", ["any", "steel", "composite", "none"])
+max_price = st.sidebar.text_input("Max price", "")
 
-
+filters = {k: v for k, v in {
+    "category": None if category == "any" else category,
+    "color": None if color == "any" else color,
+    "waterproof": None if waterproof == "any" else waterproof == "yes",
+    "safety_toe": None if safety == "any" else safety,
+    "max_price": float(max_price) if max_price else None,
+}.items() if v is not None}
     
 st.title("🥾 Boot Search Agent")
 st.caption("Search by description ")
@@ -114,6 +126,7 @@ with col_img:
     uploads = st.file_uploader("Reference photos (optional, up to 5 angles of the same boot)",
                                type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
     catalog = fetch_catalog()
+    # print(f"Fetched catalog: {catalog}")
     sample = st.selectbox("…or use a catalog boot", ["—"] + [b["id"] + " · " + b["name"] for b in catalog])
     query_images: list[bytes] = [u.getvalue() for u in (uploads or [])][:5]
     if not query_images and sample != "—":
@@ -129,12 +142,15 @@ go = st.button("Search", type="primary", width="stretch")
 
 
 if go:
-    payload = {"query": query or "", 
+    payload = {"query": query or "",
+               "image_base64": "",
+               "images_base64": [],
                "mode": mode, 
                "top_k": top_k, 
-               "filters": "",
-               "session_id": st.session_state.session_id
-               }
+               "filters": filters,
+               "session_id": st.session_state.session_id,
+               "use_cache": True
+            }
     if query_images:   # first photo + extra angles; the API combines them (symmetric MaxSim)
         payload["image_base64"] = base64.b64encode(query_images[0]).decode()
         payload["images_base64"] = [base64.b64encode(b).decode() for b in query_images[1:]]

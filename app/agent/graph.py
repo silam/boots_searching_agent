@@ -57,7 +57,7 @@ class BootSearchAgent:
 
     # Validates the input query and updates the state with the allowed status and sanitized query.
     def input(self, state: AgentState)->AgentState:
-        print("Input state:", state)
+        # print("Input state:", state)
         check = check_query(state.get("query",""), self.settings.max_query_length)
         
         if not check.allowed:
@@ -70,7 +70,7 @@ class BootSearchAgent:
     # ================================================================ understanding
     # Understand node: parse and interpret the user's query to determine search intent and filters
     def understand(self, state: AgentState) -> AgentState:
-        print("Understand state:", state)
+        # print("Understand state:", state)
         # Extract relevant information from the state for query understanding
         query, images, mode = state["safe_query"], state.get("images") or [], state.get("mode", "auto")
         
@@ -139,7 +139,7 @@ class BootSearchAgent:
     # --------------------------------------------------------------------------------------------------------
     # Retrieves relevant chunks from the search engine based on the query and updates the state accordingly.
     def retrieve(self, state: AgentState) -> AgentState:
-        print("Retrieve state:", state )
+        # print("Retrieve state:", state )
         plan = RetrievalPlan(query=state.get("safe_query") or state.get("query", ""),
                              images=[_to_pil(i) for i in state.get("images") or []],
                              tools=state.get("tools") or _default_tools(state),
@@ -159,7 +159,8 @@ class BootSearchAgent:
     # Reflect node: if the search results are unsatisfactory, relax filters and retry
     # The reflect node examines the current state and decides whether to retry with relaxed filters or give up.
     def reflect(self, state: AgentState) -> AgentState:
-        print(f"reflect state: {state}")
+        # print(f"reflect state: {state}")
+        pass
 
     # # ------------------------------------------------------------------ catalog context formatter
     # # Formats the catalog search results into a compact string suitable for LLM context.
@@ -190,7 +191,7 @@ class BootSearchAgent:
     #     return "Here are the best matches:\n" + "\n".join(lines)
 
     def generate(self, state: AgentState) -> AgentState:
-        print("Generate state:", state)
+        # print("Generate state:", state)
         return state
         # results, usage = state["results"], state["usage"]
         # print(f"Results: {results}, Usage: {usage}")

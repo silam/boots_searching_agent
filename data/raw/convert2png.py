@@ -13,6 +13,7 @@ Requires: pip install pillow
 """
 
 import argparse
+import logging
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -62,23 +63,24 @@ def main() -> None:
                    if p.is_file() and p.suffix.lower() in JPEG_EXTENSIONS)
 
     if not jpegs:
-        print(f"No JPEG files found under {root.resolve()}")
+        # print(f"No JPEG files found under {root.resolve()}")
         return
 
     converted = skipped = failed = 0
     for src in jpegs:
         try:
             msg = convert_one(src, args.overwrite, args.delete_original)
-            print(msg)
+            # print(msg)
             if msg.startswith("OK"):
                 converted += 1
             else:
                 skipped += 1
         except Exception as e:  # keep going if one file is corrupt
-            print(f"FAIL     {src}  ({e})")
+            # print(f"FAIL     {src}  ({e})")
+            logging.exception("Failed to convert %s", src)
             failed += 1
 
-    print(f"\nDone. Converted: {converted}, Skipped: {skipped}, Failed: {failed}")
+    # print(f"\nDone. Converted: {converted}, Skipped: {skipped}, Failed: {failed}")
 
 
 if __name__ == "__main__":
