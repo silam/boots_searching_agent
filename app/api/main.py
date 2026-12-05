@@ -49,6 +49,30 @@ router = APIRouter()
 def health():
     return {"status": "ok", "version": __version__}
 
+
+# ------------------------------------------------------------------ catalog
+@router.get("/boots/{boot_id}", tags=["catalog"])
+def get_boot(boot_id: str):
+    boot = state.agent.engine.catalog.get(boot_id)
+    if not boot:
+        raise HTTPException(404, "Boot not found")
+    return boot
+
+# ------------------------------------------------------------------ readiness check
+@router.get("/ready", tags=["ops"])
+def ready():
+    engine = state.agent.engine
+    return {
+        "status": "ready",
+        "boots": len(engine.catalog),
+        "text_chunks": engine.store.count(engine.store.text_collection),
+        "images": engine.store.count(engine.store.image_collection),
+        "embedders": {"text": engine.text_embedder.name, "image": engine.image_embedder.name},
+        "tools": engine.available_tools(),
+        "llm": state.agent.llm.model if state.agent.llm.available else "disabled (rule-based fallback)"
+        
+    }
+
 # ------------------------------------------------------------------ search
 @router.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest, request: Request):
