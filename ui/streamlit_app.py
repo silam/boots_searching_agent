@@ -61,7 +61,13 @@ def fetch_ready() -> dict | None:
         return requests.get(f"{API_URL}/ready", headers=HEADERS, timeout=10).json()
     except requests.RequestException:
         return None
-    
+def call_search(payload: dict) -> dict:
+    r = requests.post(f"{API_URL}/search", json=payload, headers=HEADERS, timeout=60)
+    if r.status_code != 200:
+        raise RuntimeError(r.json().get("detail", r.text) if r.headers.get("content-type", "").startswith(
+            "application/json") else r.text)
+    return r.json()
+
 #-----------------------------------------------------------
 # ------------------------------------------------------------------ sidebar
 # streamlit sidebar for search settings and filters
@@ -129,3 +135,12 @@ if go:
                "filters": "",
                "session_id": st.session_state.session_id
                }
+    if query_images:   # first photo + extra angles; the API combines them (symmetric MaxSim)
+        payload["image_base64"] = base64.b64encode(query_images[0]).decode()
+        payload["images_base64"] = [base64.b64encode(b).decode() for b in query_images[1:]]
+    try:
+        with st.spinner("Agent is planning, retrieving and checking results…"):
+            st.session_state.last = call_search(payload)
+    except Exception as e:  # noqa: BLE001 — show any API error to the user
+        st.session_state.last = None
+        st.error(f"Search failed: {e}")

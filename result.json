@@ -1,0 +1,24 @@
+[
+FusedItem
+(
+    boot_id='BOOT-012', 
+    score=0.031009615384615385, 
+    sources=['keyword', 'semantic'], 
+    evidence='The Granite Forge Switchback Pro is a dependable hiking boot made from honey synthetic ripstop. Built for day hikes, it features rock plate, Vibram-style lug outsole, breathable membrane and waterproof lining. Fully waterproof to keep you dry.', 
+    matched_image=None, 
+    matched_view=None
+    
+), 
+
+
+FusedItem(boot_id='BOOT-040', score=0.030621785881252923, 
+sources=['keyword', 'semantic'], 
+evidence='The Lakeshore Marsh Classic is a dependable rain boot made from brown natural rubber. Built for gardening, it features fully waterproof, wide calf fit and chemical-resistant. Fully waterproof to keep you dry.', matched_image=None, matched_view=None), 
+
+FusedItem(boot_id='BOOT-010', score=0.03036576949620428, sources=['keyword', 'semantic'], 
+evidence='Ironpeak Summit by Ironpeak (SKU BOOT-010). hiking boot. color brown. synthetic ripstop. waterproof. soft toe. price $214.99. features: lightweight EVA midsole, breathable membrane, speed-lace hooks, waterproof lining', matched_image=None, matched_view=None), 
+FusedItem(boot_id='BOOT-014', score=0.030090497737556562, sources=['keyword', 'semantic'], evidence='The Lakeshore Ridge Lite is a rugged hiking boot made from oxblood waterproof nubuck. Built for muddy forest paths, it features breathable membrane, Vibram-style lug outsole and lightweight EVA midsole.', matched_image=None, matched_view=None), 
+FusedItem(boot_id='BOOT-011', score=0.02928692699490662, sources=['keyword', 'semantic'], evidence='The Ironpeak Summit is a premium hiking boot made from tan synthetic ripstop. Built for muddy forest paths, it features lightweight EVA midsole, speed-lace hooks, padded collar and waterproof lining. Fully waterproof to keep you dry.', matched_image=None, matched_view=None), 
+FusedItem(boot_id='BOOT-033', score=0.02921395544346364, sources=['keyword', 'semantic'], evidence='The Timber Trail Marsh Pro is a versatile rain boot made from honey neoprene-lined rubber. Built for muddy festivals, it features fully waterproof, wide calf fit and removable insole. Fully waterproof to keep you dry.', matched_image=None, matched_view=None), 
+FusedItem(boot_id='BOOT-035', score=0.028958333333333336, sources=['keyword', 'semantic'], evidence='The Ironpeak Marsh Classic is a heritage rain boot made from olive PVC. Built for rainy days, it features chemical-resistant, fully waterproof and self-cleaning tread. Fully waterproof to keep you dry.', matched_image=None, matched_view=None), 
+FusedItem(boot_id='BOOT-038', score=0.02886002886002886, sources=['keyword', 'semantic'], evidence='The Lakeshore Monsoon II is a dependable rain boot made from tan neoprene-lined rubber. Built for rainy days, it features fully waterproof, removable insole and wide calf fit. Fully waterproof to keep you dry.', matched_image=None, matched_view=None)], Usage: LLMUsage(calls=0, input_tokens=0, output_tokens=0, cost_usd=0.0, latency_ms=0.0, errors=[])

@@ -112,6 +112,7 @@ class SearchEngine:
             results[tool], latencies[tool] = fut.result()
         return results, latencies
 
+    # ------------------------------------------------------------- fusion
     def fuse(self, raw: dict[str, list[RetrievedItem]], plan: RetrievalPlan) -> list[FusedItem]:
         """Weighted reciprocal-rank fusion of the per-tool rankings into one boot ranking."""
         fused: dict[str, FusedItem] = {}
