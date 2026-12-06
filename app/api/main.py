@@ -102,6 +102,13 @@ def search(req: SearchRequest, request: Request):
     # Swagger UI pre-fills string fields with the literal "string"; treat it and blanks as "no image".
     images = [i for i in [req.image_base64, *req.images_base64] if i and i.strip() and i.strip() != "string"]
 
+    print(f"Images: {images}")
+    print(f"Query: {req.query}")
+    print(f"Mode: {req.mode}")
+    print(f"Filters: {req.filters}")
+    print(f"Top K: {req.top_k}")    
+    print(f"Variant: A")
+    
     # ---------------- run the agent
     try:
         out = state.agent.run(query=req.query, 

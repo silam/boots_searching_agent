@@ -7,9 +7,15 @@ the project root `.env` file. Create a read token at https://huggingface.co/sett
 The ingestion script loads this file automatically; existing environment variables take
 precedence. Keep the token private and do not commit `.env`.
 
-### To import data into database: python .\scripts\ingest.py --source .\data\raw\catalog.json   
+### To import data into database: 
+```
+python .\scripts\ingest.py --source .\data\raw\catalog.json   
+```
 
-### Run: python -m uvicorn app.api.main:app --reload
+### Run API server: 
+```
+python -m uvicorn app.api.main:app --reload
+```
 
 ### check its health: http://127.0.0.1:8000/api/health
 ```
@@ -22,5 +28,5 @@ precedence. Keep the token private and do not commit `.env`.
 
 ### ui:              ## run the Streamlit UI on :8501
 ```
-	API_URL=$${API_URL:-http://localhost:8000} streamlit run ui/streamlit_app.py
+	streamlit run ui/streamlit_app.py
 ```

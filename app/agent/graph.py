@@ -196,7 +196,7 @@ class BootSearchAgent:
         return {"answer": answer, "grounded": report.grounded, "grounding_issues": report.issues}
 
 
-    def template_answer(state: AgentState) -> str:
+    def template_answer(self,state: AgentState) -> str:
         """Deterministic, always-grounded answer used when the LLM is off or fails checks."""
         results = state.get("results", [])
         if not results:
