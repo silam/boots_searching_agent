@@ -8,7 +8,8 @@ A multimodal search demo combining a Streamlit storefront, a FastAPI backend,
 and an agent that brings keyword, semantic, and visual retrieval together.
 
 [Get started](#quick-start-with-docker) · [Architecture](#architecture) ·
-[Search guide](#using-the-app) · [API](#api-reference) · [Known limitations](#known-limitations)
+[Kubernetes](#run-on-kubernetes-with-kind) · [Search guide](#using-the-app) ·
+[API](#api-reference) · [Known limitations](#known-limitations)
 
 </div>
 
@@ -132,6 +133,172 @@ it changes the **docs link**, not the internal connection.
 Compose passes only the variables listed above into its services; other values
 in `.env.example`, including `QDRANT_URL`, are not automatically passed to the
 containers. The `.env` file is excluded from the Docker build context.
+
+## Run on Kubernetes with kind
+
+This local example uses **kind** (Kubernetes in Docker) with one control-plane
+node and one worker node. These nodes are Docker containers, not separate
+physical machines. It is intended for learning and local development, not
+public production deployment.
+
+### Kubernetes architecture
+
+```mermaid
+flowchart TB
+    Dev["Developer<br/>kubectl"] -->|"Kubernetes API"| CP
+    Browser["Browser<br/>localhost:8501"] -->|"kubectl port-forward"| FS
+    Docs["Browser: API docs<br/>localhost:8000"] -->|"kubectl port-forward"| BS
+
+    subgraph Cluster["kind cluster: boots-search"]
+        subgraph CP["Control-plane node"]
+            API["API server"]
+            Scheduler["Scheduler"]
+            Controller["Deployment controllers"]
+            Store[("etcd")]
+            API --- Scheduler
+            API --- Controller
+            API --- Store
+        end
+        subgraph Worker["Worker node"]
+            Kubelet["kubelet"]
+            FP["Frontend Pod<br/>Streamlit :8501"]
+            BP["Backend Pod<br/>FastAPI :8000<br/>in-memory Qdrant"]
+            Cache[("Pod-local model cache")]
+            BP --- Cache
+        end
+        FS["Frontend Service<br/>ClusterIP :8501"] --> FP
+        FP -->|"http://backend:8000"| BS["Backend Service<br/>ClusterIP :8000"]
+        BS --> BP
+        Scheduler -. "assigns Pods" .-> Kubelet
+    end
+```
+
+`kubectl` sends resource definitions to the API server. The Deployment
+controllers maintain the requested Pods, and the scheduler places them on the
+worker. The Services give the Pods stable internal names; port-forwarding
+provides local browser access without exposing the Services publicly.
+
+### 1. Prerequisites
+
+- Docker Desktop running with Linux containers, plus `kubectl` and
+  [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) on
+  `PATH`. On Windows, kind can be installed with `winget install Kubernetes.kind`.
+- Enough Docker memory and disk for a two-node cluster, large Python images,
+  model downloads, and indexing. Internet access is needed for the initial
+  build and model downloads.
+- Free local ports `8000` and `8501`. Stop the Compose services first if they
+  are using those ports: `docker compose down`.
+
+The commands below use PowerShell and run from the project root. They use a
+dedicated kubeconfig so they do not change your default Kubernetes context.
+If `~\.kube\boots-search-config` or a kind cluster named `boots-search`
+already exists, inspect it first rather than overwriting or deleting it.
+
+### 2. Create the cluster and build images
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.kube" | Out-Null
+$env:KUBECONFIG = "$HOME\.kube\boots-search-config"
+kind create cluster --name boots-search --config k8s\kind-cluster.yaml `
+  --kubeconfig $env:KUBECONFIG --wait 5m
+kubectl --context kind-boots-search get nodes
+
+docker build --target backend -t boot-search-backend:local .
+docker build --target frontend -t boot-search-frontend:local .
+kind load docker-image boot-search-backend:local boot-search-frontend:local `
+  --name boots-search
+```
+
+You should see a `control-plane` node and a worker node. The image tags and
+`imagePullPolicy: Never` in the manifests are for this local kind workflow;
+images must be loaded into the cluster after each build.
+
+### 3. Deploy and check readiness
+
+```powershell
+kubectl --context kind-boots-search apply -f k8s\app.yaml
+kubectl --context kind-boots-search -n boot-search get deployments,pods,services -o wide
+kubectl --context kind-boots-search -n boot-search rollout status deployment/backend --timeout=35m
+kubectl --context kind-boots-search -n boot-search rollout status deployment/frontend --timeout=5m
+```
+
+The frontend can start before the backend. The backend is ready only after
+model loading and catalog indexing; its startup probe allows up to 30 minutes.
+The first run downloads models. To follow progress or diagnose a failure:
+
+```powershell
+kubectl --context kind-boots-search -n boot-search logs deployment/backend -f
+kubectl --context kind-boots-search -n boot-search describe pod -l app=boot-search-backend
+```
+
+The model cache is an `emptyDir`: it survives a container restart within the
+same Pod but is lost when that Pod is replaced. The Qdrant index is in memory
+and is rebuilt on backend startup.
+
+### 4. Open the application
+
+Keep these commands running in **two separate terminals**, with the same
+`KUBECONFIG` environment variable set in each:
+
+```powershell
+$env:KUBECONFIG = "$HOME\.kube\boots-search-config"
+kubectl --context kind-boots-search -n boot-search port-forward service/frontend 8501:8501
+```
+
+```powershell
+$env:KUBECONFIG = "$HOME\.kube\boots-search-config"
+kubectl --context kind-boots-search -n boot-search port-forward service/backend 8000:8000
+```
+
+Open [localhost:8501](http://localhost:8501) for the UI and
+[localhost:8000/docs](http://localhost:8000/docs) for the API. Stop each
+port-forward with `Ctrl+C`.
+
+### Optional: model credentials
+
+The backend runs without credentials when its models can be downloaded
+anonymously. To use a Hugging Face token or enable Anthropic, create the
+optional `boot-search-secrets` Secret in the `boot-search` namespace. For
+example, using files **outside the repository** containing only each token:
+
+```powershell
+kubectl --context kind-boots-search -n boot-search create secret generic boot-search-secrets `
+  --from-file=HF_TOKEN=C:\secure\hf-token.txt `
+  --from-file=ANTHROPIC_API_KEY=C:\secure\anthropic-key.txt
+kubectl --context kind-boots-search -n boot-search rollout restart deployment/backend
+```
+
+Replace the example paths with your own; omit either `--from-file` argument if
+it is not needed. Create the Secret after applying the namespace in step 3.
+Pods read Secret environment variables at startup, so restart the backend
+after creating or updating the Secret. Kubernetes Secrets need appropriate
+access controls and encryption at rest in a real deployment; never commit
+tokens or Secret manifests containing credentials.
+
+### Update or remove
+
+After code or catalog changes, rebuild and reload the images, then restart the
+Deployments so running Pods use the new images:
+
+```powershell
+docker build --target backend -t boot-search-backend:local .
+docker build --target frontend -t boot-search-frontend:local .
+kind load docker-image boot-search-backend:local boot-search-frontend:local `
+  --name boots-search
+kubectl --context kind-boots-search -n boot-search rollout restart deployment/backend deployment/frontend
+kubectl --context kind-boots-search -n boot-search rollout status deployment/backend --timeout=35m
+kubectl --context kind-boots-search -n boot-search rollout status deployment/frontend --timeout=5m
+```
+
+To remove **this local cluster**, stop the port-forwards, confirm the cluster
+name with `kind get clusters`, then run:
+
+```powershell
+kind delete cluster --name boots-search --kubeconfig "$HOME\.kube\boots-search-config"
+```
+
+This deletes the named cluster and its Kubernetes resources. It does not
+remove locally built Docker images.
 
 ## Run locally without Docker
 
@@ -270,4 +437,5 @@ tests/          Automated tests
 ui/             Streamlit frontend and its dependencies
 Dockerfile      Backend and frontend image targets
 compose.yaml    Two-service deployment
+k8s/            kind cluster configuration and Kubernetes resources
 ```

@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: boot-search
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: boot-search
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 2400
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: boot-search-backend
+  template:
+    metadata:
+      labels:
+        app: boot-search-backend
+    spec:
+      containers:
+        - name: backend
+          image: boot-search-backend:local
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: EMBEDDING_BACKEND
+              value: clip
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: boot-search-secrets
+                  key: HF_TOKEN
+                  optional: true
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: boot-search-secrets
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+          volumeMounts:
+            - name: model-cache
+              mountPath: /root/.cache
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 180
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+      volumes:
+        - name: model-cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: boot-search
+spec:
+  type: ClusterIP
+  selector:
+    app: boot-search-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: boot-search
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: boot-search-frontend
+  template:
+    metadata:
+      labels:
+        app: boot-search-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: boot-search-frontend:local
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8501
+          env:
+            - name: API_URL
+              value: http://backend:8000
+            - name: PUBLIC_API_URL
+              value: http://localhost:8000
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: boot-search
+spec:
+  type: ClusterIP
+  selector:
+    app: boot-search-frontend
+  ports:
+    - name: http
+      port: 8501
+      targetPort: http
