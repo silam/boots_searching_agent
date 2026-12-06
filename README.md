@@ -206,12 +206,13 @@ kubectl --context kind-boots-search get nodes
 docker build --target backend -t boot-search-backend:local .
 docker build --target frontend -t boot-search-frontend:local .
 kind load docker-image boot-search-backend:local boot-search-frontend:local `
-  --name boots-search
+  --name boots-search --nodes boots-search-worker
 ```
 
 You should see a `control-plane` node and a worker node. The image tags and
 `imagePullPolicy: Never` in the manifests are for this local kind workflow;
-images must be loaded into the cluster after each build.
+images must be loaded onto the worker after each build. If you add workers,
+load the images onto every node that can run the Pods.
 
 ### 3. Deploy and check readiness
 
@@ -284,7 +285,7 @@ Deployments so running Pods use the new images:
 docker build --target backend -t boot-search-backend:local .
 docker build --target frontend -t boot-search-frontend:local .
 kind load docker-image boot-search-backend:local boot-search-frontend:local `
-  --name boots-search
+  --name boots-search --nodes boots-search-worker
 kubectl --context kind-boots-search -n boot-search rollout restart deployment/backend deployment/frontend
 kubectl --context kind-boots-search -n boot-search rollout status deployment/backend --timeout=35m
 kubectl --context kind-boots-search -n boot-search rollout status deployment/frontend --timeout=5m
