@@ -28,6 +28,10 @@ if "session_id" not in st.session_state:
 
 
 
+def md(text: str) -> str:
+    """Escape '$' so Streamlit markdown doesn't render prices as LaTeX math."""
+    return text.replace("$", "\\$")
+
 def fetch_gallery(boot_id: str) -> list[dict]:
     try:
         return requests.get(f"{API_URL}/boots/{boot_id}/gallery", headers=HEADERS, timeout=10).json()
@@ -160,3 +164,14 @@ if go:
     except Exception as e:  # noqa: BLE001 — show any API error to the user
         st.session_state.last = None
         st.error(f"Search failed: {e}")
+
+res = st.session_state.get("last")
+#print(f"Search result: {res}")
+if res:
+    # ---- answer + status line
+    st.subheader("Answer")
+    st.info(md(res["answer"]))
+
+
+
+    

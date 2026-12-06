@@ -17,6 +17,7 @@ from app.core.models import Boot, Chunk, Filters
 from app.embedding.base import TextEmbedder, ImageEmbedder
 from app.retrieval.qdrant_store import QdrantStore
 from app.guardrails.input_guard import check_query
+from app.guardrails.output_guard import check_grounding
 from app.retrieval.search_engine import SearchEngine, RetrievalPlan
 from app.agent.prompts import ANSWER_SYSTEM, QUERY_UNDERSTANDING_SYSTEM, format_catalog_context
 from app.agent.query_parser import parse_query
@@ -162,64 +163,49 @@ class BootSearchAgent:
         # print(f"reflect state: {state}")
         pass
 
-    # # ------------------------------------------------------------------ catalog context formatter
-    # # Formats the catalog search results into a compact string suitable for LLM context.
-    # # Each result contains a boot object and the evidence chunk that matched the query.
-    # @staticmethod
-    # def format_catalog_context(results, catalog) -> str:
-    #     """Compact, token-efficient context: attributes + the evidence chunk that matched."""
-    #     lines = []
-    #     for r in results:
-    #         b = catalog[r.boot_id]
-    #         lines.append(
-    #             f"- {b.name} ({b.id}) | {b.category}, {b.color} {b.material} | ${b.price:.2f} | "
-    #             f"waterproof={b.waterproof} | safety_toe={b.safety_toe} | features: {', '.join(b.features)}"
-    #             + (f" | matched text: {r.evidence[:200]}" if r.evidence else "")
-    #         )
-    #     return "<catalog>\n" + "\n".join(lines) + "\n</catalog>"
-
-    # def template_answer(self, state: AgentState) -> str:
-    #     """Deterministic fallback used when no LLM is configured or the call fails."""
-    #     results = state.get("results") or []
-    #     if state.get("blocked"):
-    #         return state.get("answer") or ""
-    #     if not results:
-    #         return "I couldn't find any boots matching that. Try describing the type, color or use."
-    #     catalog = self.engine.catalog
-    #     top = [catalog[r.boot_id] for r in results[:3]]
-    #     lines = [f"- {b.name} ({b.brand}, {b.category}, {b.color}) - ${b.price:.2f}" for b in top]
-    #     return "Here are the best matches:\n" + "\n".join(lines)
-
+    
     def generate(self, state: AgentState) -> AgentState:
         # print("Generate state:", state)
-        return state
-        # results, usage = state["results"], state["usage"]
+        results, usage = state["results"], state["usage"]
         # print(f"Results: {results}, Usage: {usage}")
-        # variant = "A"
-        # answer = None
-        # if results and self.llm.available and state["safe_query"]:
-        #     n_photos = len(state.get("images") or [])
-        #     photo_note = f"The shopper also uploaded {n_photos} reference photo(s)." if n_photos else ""
-        #     user_msg = (f"Shopper request: <query>{state['safe_query']}</query>\n"
-        #                 f"{photo_note}\n"
-        #                 f"{format_catalog_context(results[:5])}")
+        variant = "A"
+        answer = None
+        if results and self.llm.available and state["safe_query"]:
+            n_photos = len(state.get("images") or [])
+            photo_note = f"The shopper also uploaded {n_photos} reference photo(s)." if n_photos else ""
+            user_msg = (f"Shopper request: <query>{state['safe_query']}</query>\n"
+                        f"{photo_note}\n"
+                        f"{format_catalog_context(results[:5])}")
             
-        #     answer = self.llm.complete(ANSWER_SYSTEM.get(variant, ANSWER_SYSTEM["A"]), 
-        #                                user_msg, 
-        #                                usage)
+            answer = self.llm.complete(ANSWER_SYSTEM.get(variant, ANSWER_SYSTEM["A"]), 
+                                       user_msg, 
+                                       usage)
         
-        # source = "llm" if answer else "template"
-        # if not answer:
-        #     answer = self.template_answer(state)
-        # print(answer)
-        # return {"answer": answer.strip()}
+        source = "llm" if answer else "template"
+        if not answer:
+            answer = self.template_answer(state)
+        return {"answer": answer.strip()}
 
 
-
+    # Output node: ensures the final answer is grounded and reports any grounding issues.
+    # This node checks if the generated answer is grounded in the retrieved results.
+    # If not, it falls back to the template answer and reports any grounding issues.
     def output(self, state: AgentState) -> AgentState:
-        return state
+        report = check_grounding(state["answer"], state["results"], self.engine.catalog)
+        answer = state["answer"] if report.grounded else self.template_answer(state)
+        return {"answer": answer, "grounded": report.grounded, "grounding_issues": report.issues}
 
 
+    def template_answer(state: AgentState) -> str:
+        """Deterministic, always-grounded answer used when the LLM is off or fails checks."""
+        results = state.get("results", [])
+        if not results:
+            return "I couldn't find boots matching that. Try fewer constraints or a different description."
+        top = results[:3]
+        parts = [f"{r.boot.name} ({r.boot.id}, ${r.boot.price:.2f})" for r in top]
+        msg = f"Top matches: {'; '.join(parts)}."
+       
+        return msg
     
     def _build_graph(self):
         g = StateGraph(AgentState)
