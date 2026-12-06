@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import html
 import os
+from urllib.parse import urljoin
 import uuid
 
 import requests
@@ -55,7 +56,8 @@ def fetch_gallery(boot_id: str) -> list[dict]:
 def fetch_image(url: str) -> bytes | None:
     print(f"Fetching image from URL: {url}")
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=10)
+        #resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp = requests.get(urljoin(API_URL + "/", url), headers=HEADERS, timeout=10)
         resp.raise_for_status()
         return resp.content
     except requests.RequestException:

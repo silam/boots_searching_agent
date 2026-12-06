@@ -14,6 +14,7 @@ from app.core.models import Filters
 from app.embedding.factory import get_embedders
 from app.retrieval.qdrant_store import QdrantStore
 from app.retrieval.search_engine import SearchEngine
+from urllib.parse import quote
 
 settings = get_settings()
 
@@ -89,11 +90,17 @@ def ready():
     }
 
 def _image_url(boot, matched_path: str | None) -> str | None:
-    """URL of the photo to show for a result: the one that matched the query photo(s), if any."""
     if not boot.images:
         return None
-    idx = next((i for i, im in enumerate(boot.images) if im.path == matched_path), 0)
-    return f"/boots/{boot.id}/images/{idx}"
+    image = next((im for im in boot.images if im.path == matched_path), boot.images[0])
+    return "/" + quote(image.path, safe="/")
+
+# def _image_url(boot, matched_path: str | None) -> str | None:
+#     """URL of the photo to show for a result: the one that matched the query photo(s), if any."""
+#     if not boot.images:
+#         return None
+#     idx = next((i for i, im in enumerate(boot.images) if im.path == matched_path), 0)
+#     return f"/boots/{boot.id}/images/{idx}"
 
 # ------------------------------------------------------------------ search
 @router.post("/search", response_model=SearchResponse)
@@ -130,7 +137,7 @@ def search(req: SearchRequest, request: Request):
         answer=out.get("answer", ""),
         results=[ResultItem(boot=r.boot, score=r.score, sources=r.sources, evidence=r.evidence,
                             image_url=_image_url(r.boot, r.matched_image), matched_view=r.matched_view,
-                            image_urls=[f"/boots/{r.boot.id}/images/{i}" for i in range(len(r.boot.images))])
+                            image_urls=["/" + quote(im.path, safe="/") for im in r.boot.images])
                  for r in results],
         clarifying_question=out.get("clarifying_question"),
         filters_applied=out["filters"].model_dump(exclude_none=True) if out.get("filters") else {},
