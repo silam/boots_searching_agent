@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: .
+      target: backend
+    environment:
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-clip}
+      HF_TOKEN: ${HF_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+    ports:
+      - "8000:8000"
+    volumes:
+      - model-cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 10m
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+    environment:
+      API_URL: http://backend:8000
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  model-cache:

@@ -26,6 +26,7 @@ st.markdown("""
 
 
 API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
+PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", API_URL).rstrip("/")
 API_KEY = os.getenv("API_KEY", "")
 HEADERS = {"X-API-Key": API_KEY} if API_KEY else {}
 
@@ -113,7 +114,7 @@ with st.sidebar:
         st.error(f"API not reachable at {API_URL}")
 
 
-    st.caption(f"Session `{st.session_state.session_id}` · [API docs]({API_URL}/docs)")
+    st.caption(f"Session `{st.session_state.session_id}` · [API docs]({PUBLIC_API_URL}/docs)")
 
 # Collect filter values from the sidebar
 category = st.sidebar.selectbox("Category", ["any", "hiking", "cowboy", "work", "fashion"])

@@ -1,32 +1,273 @@
-### Github: https://github.com/silam/boots_searching_agent
+<div align="center">
 
-#### run c:\dev\claud\boots_searching_agent\.venv\Scripts\Activate.ps1 to activate virtual Environment in Windows PowerShells
+# Boot Search Agent
 
-For authenticated Hugging Face model downloads during ingestion, set `HF_TOKEN` in
-the project root `.env` file. Create a read token at https://huggingface.co/settings/tokens.
-The ingestion script loads this file automatically; existing environment variables take
-precedence. Keep the token private and do not commit `.env`.
+**Find the right boots with words, pictures, or both.**
 
-### To import data into database: 
+A multimodal search demo combining a Streamlit storefront, a FastAPI backend,
+and an agent that brings keyword, semantic, and visual retrieval together.
+
+[Get started](#quick-start-with-docker) · [Architecture](#architecture) ·
+[Search guide](#using-the-app) · [API](#api-reference) · [Known limitations](#known-limitations)
+
+</div>
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Search** | Describe a boot, enter an ID such as `BOOT-042`, or upload reference photos. |
+| **Compare** | Switch between automatic, hybrid, keyword, semantic, and image search. |
+| **Explore** | View ranked results, product details, source badges, evidence, and available photos. |
+| **Run** | Start the frontend and backend together with Docker Compose. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["Shopper"] --> UI["Streamlit UI<br/>:8501"]
+    UI -->|"HTTP requests"| API["FastAPI<br/>:8000"]
+    API --> A["LangGraph search agent"]
+    A --> P["Parse query<br/>and select retrievers"]
+    P --> K["BM25<br/>keyword search"]
+    P --> T["Sentence Transformers<br/>text similarity"]
+    P --> I["OpenCLIP<br/>image similarity"]
+    T --> Q[("Qdrant<br/>text and image vectors")]
+    I --> Q
+    K --> R["Weighted reciprocal<br/>rank fusion"]
+    Q --> R
+    R --> G["Answer generation<br/>and grounding check"]
+    G --> API
+    C["Catalog JSON<br/>and local images"] --> IDX["Startup ingestion<br/>and indexing"]
+    IDX --> K
+    IDX --> Q
+    L["Anthropic API<br/>(optional)"] -.-> P
+    L -.-> G
 ```
-python .\scripts\ingest.py --source .\data\raw\catalog.json   
+
+### How a search works
+
+1. **Prepare the catalog.** On backend startup, the app reads
+   [`data/raw/catalog.json`](data/raw/catalog.json), validates products, and
+   splits profiles, descriptions, and reviews into searchable text chunks.
+   Existing image files are embedded separately.
+2. **Choose a strategy.** The agent examines the query, selected mode, and
+   uploaded images. Depending on the plan, it can use BM25, text-vector,
+   image-vector, or CLIP text-to-image retrieval.
+3. **Retrieve and rank.** Selected retrievers run in parallel. Weighted
+   reciprocal rank fusion combines their rankings into product-level results.
+   For multiple uploaded views, image retrieval keeps products present in
+   every view's candidate list and averages their scores.
+4. **Answer.** If configured, Anthropic can help interpret the query and
+   generate an answer; otherwise the app uses rules and a template. A
+   grounding check looks for certain unsupported product IDs, names, and
+   prices and can replace the answer with the template.
+
+The grounding check is a limited heuristic, not a guarantee that every claim is
+correct. See [known limitations](#known-limitations) for current behavior.
+
+### Main components
+
+| Component | Responsibility |
+|---|---|
+| [Streamlit UI](ui/streamlit_app.py) | Search inputs, filters, API calls, and result cards |
+| [FastAPI service](app/api/main.py) | Search, catalog, health endpoints, and image serving |
+| [Search agent](app/agent/graph.py) | Query understanding, retrieval planning, and answer generation |
+| [Retrieval](app/retrieval/) | BM25, Qdrant vector search, and rank fusion |
+| [Embeddings](app/embedding/) | Sentence Transformers for text and OpenCLIP for images |
+| [Ingestion](app/ingestion/) | Catalog loading, text chunking, and vector indexing |
+
+## Quick start with Docker
+
+**Requirements:** Docker Desktop (or Docker Engine with Compose), internet
+access for the initial image build and model downloads, and free ports `8000`
+and `8501`. The embedding dependencies and models are large.
+
+1. Start Docker Desktop.
+2. From the project root, run:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+3. Open **[the app](http://localhost:8501)**. The
+   **[API documentation](http://localhost:8000/docs)** is available separately.
+
+The backend builds its search index at startup; the frontend waits until the
+backend health check passes. The first startup can take several minutes while
+models download and the catalog is indexed. A named `model-cache` volume
+retains downloaded models between restarts.
+
+```powershell
+docker compose logs -f backend   # Follow backend startup
+docker compose down              # Stop and remove the containers
 ```
 
-### Run API server: 
+The default vector store is **in memory** and is rebuilt on every backend
+startup; the model cache is separate from the index. No manual ingestion step
+is needed for the bundled catalog.
+
+### Optional configuration
+
+Compose reads the following values from your shell or a project-root `.env`
+file. To create one on Windows, run `Copy-Item .env.example .env`, then edit it
+locally. Never commit credentials.
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `EMBEDDING_BACKEND` | Embedding implementation | `clip` |
+| `HF_TOKEN` | Optional Hugging Face token for authenticated model downloads | Empty |
+| `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
+| `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
+| `PUBLIC_API_URL` | Browser-visible base URL for the UI's API docs link | `http://localhost:8000` |
+
+An Anthropic key is optional; API calls may incur charges. The `lite` embedding
+implementation is currently empty, so use `clip`. The UI calls the backend at
+`http://backend:8000` inside the Compose network. When accessing the UI from
+another computer, set `PUBLIC_API_URL` to the externally reachable backend URL;
+it changes the **docs link**, not the internal connection.
+
+Compose passes only the variables listed above into its services; other values
+in `.env.example`, including `QDRANT_URL`, are not automatically passed to the
+containers. The `.env` file is excluded from the Docker build context.
+
+## Run locally without Docker
+
+The Docker image uses Python 3.14. For a local Windows PowerShell setup:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -r ui\requirements.txt
 ```
+
+In the first terminal, start the API and wait for startup to finish:
+
+```powershell
 python -m uvicorn app.api.main:app --reload
 ```
 
-### check its health: http://127.0.0.1:8000/api/health
-```
-{
-"status": "ok",
-"version": "1.0.0"
-}
+In a second terminal, activate the same environment and start the UI:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run ui\streamlit_app.py
 ```
 
+Open [localhost:8501](http://localhost:8501). The UI defaults to the API at
+`http://localhost:8000`.
 
-### ui:              ## run the Streamlit UI on :8501
+For local API or UI processes, set optional environment variables in the
+terminal **before** starting the process. The API does not automatically load
+the project `.env` file. The standalone ingestion script does load it, but a
+separate ingestion run is not needed for the default in-memory backend.
+
+## Using the app
+
+1. Enter a description such as `waterproof hiking boots under $200`, an exact
+   product ID, or select an example.
+2. Optionally upload up to **five** photos of the same boot from different
+   angles.
+3. Choose a search strategy and result count in the sidebar. You can also
+   supply explicit category, color, waterproof, safety-toe, and maximum-price
+   filters; see the category caveat below.
+4. Select **Search**. Result cards show the product, score, contributing
+   retrievers, and any available image or matching evidence.
+
+| Strategy | Behavior |
+|---|---|
+| `auto` | Agent selects retrievers; can use the LLM for query understanding. |
+| `hybrid` | Combines applicable keyword, semantic, and image retrievers. |
+| `keyword` | Uses BM25, useful for exact IDs and terms. |
+| `semantic` | Uses text-vector search and, when supported, CLIP text-to-image search. |
+| `image` | Uses uploaded photos for image similarity. |
+
+## API reference
+
+Explore request and response schemas interactively at
+[localhost:8000/docs](http://localhost:8000/docs). The catalog and search
+routes also have `/api`-prefixed aliases.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Service health and version |
+| `GET` | `/ready` | Catalog counts, embedders, available tools, and LLM status |
+| `GET` | `/boots` | List catalog products |
+| `GET` | `/boots/{boot_id}` | Get one product |
+| `POST` | `/search` | Search by text, images, and optional filters |
+| `GET` | `/images/{path}` | Serve a catalog image |
+
+Example from PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/search `
+  -ContentType "application/json" `
+  -Body '{"query":"steel toe work boots","mode":"hybrid","top_k":5}'
 ```
-	streamlit run ui/streamlit_app.py
+
+Each search result includes a `boot` object, score, contributing sources,
+optional evidence, and image paths. `image_url` and `image_urls` are
+**relative to the API origin**, for example
+`/images/BOOT-005/side_right.png`. Resolve them against the API base URL
+before requesting them.
+
+## Catalog and indexing
+
+Product records live in [`data/raw/catalog.json`](data/raw/catalog.json);
+their image paths are relative to [`data/raw/`](data/raw/). The backend serves
+existing image files through `/images` and indexes only files that exist.
+After changing catalog data or photos, rebuild the Docker image and restart the
+services with `docker compose up --build`.
+
+The optional standalone ingestion command is:
+
+```powershell
+python .\scripts\ingest.py --source .\data\raw\catalog.json
+```
+
+With the default `:memory:` Qdrant setting, this separate process cannot
+populate the API's in-memory index; the API indexes independently at startup.
+The backend currently requests `recreate=True` during startup. **Do not point
+it at shared or valuable Qdrant collections:** startup deletes and recreates
+the configured text and image collections.
+
+## Known limitations
+
+- Query parsing can infer filters from text, but retrieval currently uses the
+  explicit request filters rather than those inferred filters. Use the sidebar
+  or API `filters` for constraints.
+- The sidebar's `cowboy` and `fashion` category options are not valid backend
+  category values and can cause request validation errors. The backend accepts
+  `work`, `hiking`, `western`, `chelsea`, `rain`, and `logger`.
+- The catalog-boot photo selector calls a gallery endpoint that the backend
+  does not currently implement. Upload photos directly instead.
+- Some catalog image paths do not have corresponding files; those photos cannot
+  be displayed or indexed.
+- The reflection node does not currently retry searches or relax filters.
+  `session_id` and `use_cache` are accepted in requests, but the current search
+  endpoint does not implement session-based variants or response caching.
+- The app is a demo, not a hardened public deployment. The API does not
+  currently enforce an API key, and search requests and image data are logged
+  by the backend. Restrict network access and review logging before exposing it.
+
+## Project layout
+
+```text
+app/
+  agent/        Query understanding and LangGraph orchestration
+  api/          FastAPI routes and request/response models
+  core/         Settings, models, and search-engine initialization
+  embedding/    Text and image embedding implementations
+  guardrails/   Input and output checks
+  ingestion/    Catalog loading, chunking, and indexing
+  retrieval/    Keyword, vector, and fused search
+data/raw/       Catalog and product images
+scripts/        Standalone ingestion
+tests/          Automated tests
+ui/             Streamlit frontend and its dependencies
+Dockerfile      Backend and frontend image targets
+compose.yaml    Two-service deployment
 ```
