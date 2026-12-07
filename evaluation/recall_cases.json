@@ -1,0 +1,32 @@
+{
+  "catalog_sha256": "61c71e2171ffb49616cbca8f028ddd7e713f5879ce82fc1018fed1625aea4726",
+  "cases": [
+    {
+      "id": "exact-boot-005",
+      "query": "BOOT-005",
+      "mode": "keyword",
+      "relevant_ids": ["BOOT-005"]
+    },
+    {
+      "id": "waterproof-hiking",
+      "query": "waterproof hiking boots",
+      "mode": "hybrid",
+      "filters": {"category": "hiking", "waterproof": true},
+      "relevant_ids": ["BOOT-010", "BOOT-011", "BOOT-012", "BOOT-016"]
+    },
+    {
+      "id": "steel-toe-work",
+      "query": "steel toe work boots",
+      "mode": "keyword",
+      "filters": {"category": "work", "safety_toe": "steel"},
+      "relevant_ids": ["BOOT-006"]
+    },
+    {
+      "id": "waterproof-black-work",
+      "query": "black waterproof work boots",
+      "mode": "keyword",
+      "filters": {"category": "work", "color": "black", "waterproof": true},
+      "relevant_ids": ["BOOT-006"]
+    }
+  ]
+}

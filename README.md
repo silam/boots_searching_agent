@@ -23,6 +23,7 @@ and an agent that brings keyword, semantic, and visual retrieval together.
 | **Explore** | View ranked results, product details, source badges, evidence, and available photos. |
 | **Run** | Start the frontend and backend together with Docker Compose. |
 
+## Demo: http://ec2-52-20-18-113.compute-1.amazonaws.com:8501/
 ## Architecture
 
 ```mermaid
@@ -213,6 +214,54 @@ optional evidence, and image paths. `image_url` and `image_urls` are
 **relative to the API origin**, for example
 `/images/BOOT-005/side_right.png`. Resolve them against the API base URL
 before requesting them.
+
+## Evaluate Recall@K
+
+The offline evaluator measures the fraction of labeled relevant boot IDs in
+the first K results:
+
+```text
+Recall@K = unique relevant boot IDs in the first K positions / all relevant boot IDs
+```
+
+Start the API, activate the local Python environment, and run from the project
+root:
+
+```powershell
+python .\scripts\evaluate_recall.py --api-url http://localhost:8000 --k 3 5 10
+```
+
+The command prints JSON with each case's ranked IDs and scores, plus macro
+averages over eligible cases. It requests one ranking per case at the largest
+K and computes the smaller cutoffs from that ranking. K must be between 1 and
+24. Cases with no relevant IDs have `null` recall and are counted separately;
+API, validation, and snapshot errors cause the command to fail instead of
+producing a partial success report.
+
+The starter [evaluation dataset](evaluation/recall_cases.json) contains four
+text queries: one exact ID and three cases labeled from the catalog's
+structured attributes. It is a small example, **not** a representative
+benchmark. Expand it with independently reviewed and complete relevant-ID
+sets before using the scores to assess search quality. Image-query evaluation
+is not yet supported.
+
+To evaluate your own dataset, use `--cases path\to\cases.json` with the same
+schema. `relevant_ids` must be exhaustive for each case; an empty list means
+the case has no relevant products, not that it is unreviewed. Case filters
+are sent explicitly to the API. The dataset pins a SHA-256 digest of the
+normalized catalog; the evaluator checks the API catalog against it and
+rejects unknown labeled IDs. When intentionally updating the catalog, review
+the labels again and obtain the new digest from the local catalog:
+
+```powershell
+python -c "from app.evaluation.recall import catalog_digest; import json; from pathlib import Path; print(catalog_digest(json.loads(Path('data/raw/catalog.json').read_text(encoding='utf-8'))))"
+```
+
+The digest covers normalized product records, not image file contents or model
+versions. Record the embedding models and search configuration separately
+when comparing runs. The evaluator calls the real `/search` endpoint; if the
+API has an LLM configured, requests can incur charges. Use approved,
+non-sensitive queries and data.
 
 ## Catalog and indexing
 
