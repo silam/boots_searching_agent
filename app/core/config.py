@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     max_query_length: int = 512
     max_query_images: int = 5    # photos a shopper may upload at once
         
-        
+    # ---- guardrails
+    max_query_chars: int = 500
+    max_image_bytes: int = 5 * 1024 * 1024
         
     # ---- LLM (Anthropic). No key -> deterministic rule-based fallback, so demos never break.
        

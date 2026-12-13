@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from PIL import UnidentifiedImageError
-from PIL.Image import Image
+from PIL import Image
 import io
 
 
@@ -9,7 +9,7 @@ import io
 class InputCheck:
     allowed: bool
     text: str
-
+ 
 
 def check_query(text: str, max_chars: int = 500) -> InputCheck:
     return InputCheck(allowed=len(text) <= max_chars, text=text[:max_chars])
