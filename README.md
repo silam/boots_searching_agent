@@ -198,6 +198,7 @@ routes also have `/api`-prefixed aliases.
 | `GET` | `/ready` | Catalog counts, embedders, available tools, and LLM status |
 | `GET` | `/boots` | List catalog products |
 | `GET` | `/boots/{boot_id}` | Get one product |
+| `GET` | `/boots/{boot_id}/gallery` | List photo views and image URLs for one product |
 | `POST` | `/search` | Search by text, images, and optional filters |
 | `GET` | `/images/{path}` | Serve a catalog image |
 
@@ -214,6 +215,8 @@ optional evidence, and image paths. `image_url` and `image_urls` are
 **relative to the API origin**, for example
 `/images/BOOT-005/side_right.png`. Resolve them against the API base URL
 before requesting them.
+The gallery endpoint returns a list of objects with `view` and `url` fields,
+where each `url` is also relative to the API origin.
 
 ## Evaluate Recall@K
 
@@ -291,8 +294,6 @@ the configured text and image collections.
 - The sidebar's `cowboy` and `fashion` category options are not valid backend
   category values and can cause request validation errors. The backend accepts
   `work`, `hiking`, `western`, `chelsea`, `rain`, and `logger`.
-- The catalog-boot photo selector calls a gallery endpoint that the backend
-  does not currently implement. Upload photos directly instead.
 - Some catalog image paths do not have corresponding files; those photos cannot
   be displayed or indexed.
 - The reflection node does not currently retry searches or relax filters.

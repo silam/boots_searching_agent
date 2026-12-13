@@ -75,6 +75,14 @@ def get_boot(boot_id: str):
     if not boot:
         raise HTTPException(404, "Boot not found")
     return boot
+
+
+@router.get("/boots/{boot_id}/gallery", tags=["catalog"])
+def get_boot_gallery(boot_id: str) -> list[dict[str, str]]:
+    boot = get_boot(boot_id)
+    return [{"view": image.view, "url": "/" + quote(image.path, safe="/")} for image in boot.images]
+
+
 # ------------------------------------------------------------------ list boots
 # Lists boots in the catalog, limited by the `limit` query parameter.
 @router.get("/boots", tags=["catalog"])
