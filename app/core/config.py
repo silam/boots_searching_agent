@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     cors_origins: str = "*"             # comma-separated list in production
     candidate_k: int = 40        # how many chunks each retriever
     max_query_length: int = 512
-    
+    max_query_images: int = 5    # photos a shopper may upload at once
         
         
         

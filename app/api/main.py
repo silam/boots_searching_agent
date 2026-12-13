@@ -1,6 +1,12 @@
+import base64
+import binascii
+import hashlib
+import io
 import time
 import uuid
 from contextlib import asynccontextmanager
+
+from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from app import __version__
@@ -15,6 +21,7 @@ from app.embedding.factory import get_embedders
 from app.retrieval.qdrant_store import QdrantStore
 from app.retrieval.search_engine import SearchEngine
 from urllib.parse import quote
+from app.guardrails.input_guard import load_image
 
 settings = get_settings()
 
@@ -105,9 +112,43 @@ def _image_url(boot, matched_path: str | None) -> str | None:
 # ------------------------------------------------------------------ search
 @router.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest, request: Request):
+
+    # Preprocess the incoming request to extract valid images.
+    # Extract valid images from the request, ignoring empty strings and the placeholder "string".
     t0 = time.perf_counter()
     # Swagger UI pre-fills string fields with the literal "string"; treat it and blanks as "no image".
-    images = [i for i in [req.image_base64, *req.images_base64] if i and i.strip() and i.strip() != "string"]
+    # Filter out empty or placeholder images from the request.
+    # Collect all images from the request, excluding empty strings and the placeholder "string".
+    # The resulting list `images` will contain only valid base64-encoded images.
+    # images = [i for i in [req.image_base64, *req.images_base64] if i and i.strip() and i.strip() != "string"]
+
+    images, image_hashes = [], []
+
+
+    encoded = ([req.image_base64] if req.image_base64 else []) + list(req.images_base64)
+    if len(encoded) > settings.max_query_images:
+        raise HTTPException(422, f"Too many photos: send at most {settings.max_query_images}")
+
+    
+    for n, item in enumerate(encoded, start=1):
+        try:
+            # Decode the base64-encoded image and load it into a PIL Image object.
+            # Extract the raw base64-encoded data from the item.
+            raw = base64.b64decode(item.split(",")[-1], validate=True)
+            # Ensure the raw data is not empty.
+            images.append(load_image(raw, settings.max_image_bytes))
+        except (ValueError, binascii.Error) as e:
+            raise HTTPException(422, f"Bad image #{n}: {e}") from e
+        
+        # Compute the SHA-256 hash of the raw image data for deduplication or caching purposes.
+        # Append the computed hash to the list of image hashes.
+        image_hashes.append(hashlib.sha256(raw).hexdigest())
+
+    if not req.query.strip() and not images:
+        raise HTTPException(422, "Either a query or at least one image must be provided")
+
+    if req.mode == "image" and not images:
+        raise HTTPException(422, "At least one image must be provided for image mode")
 
     print(f"Images: {images}")
     print(f"Query: {req.query}")
@@ -127,11 +168,12 @@ def search(req: SearchRequest, request: Request):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    # -- Extract usage statistics and results from the agent's output.
     usage = out.get("usage")
     results = out.get("results", [])
     rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
 
-
+    # -- Prepare the response body with the search results and metadata.
     body = SearchResponse(
         request_id=rid,
         answer=out.get("answer", ""),
