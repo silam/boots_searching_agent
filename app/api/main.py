@@ -22,6 +22,7 @@ from app.retrieval.qdrant_store import QdrantStore
 from app.retrieval.search_engine import SearchEngine
 from urllib.parse import quote
 from app.guardrails.input_guard import load_image
+from app.api import metrics as m
 
 settings = get_settings()
 
@@ -180,6 +181,21 @@ def search(req: SearchRequest, request: Request):
     usage = out.get("usage")
     results = out.get("results", [])
     rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+
+    # ---------------- metrics
+    for step in out.get("trace", []):
+        m.NODE_LATENCY.labels(step["node"]).observe(step["ms"] / 1000)
+    if out.get("blocked"):
+        m.GUARDRAIL_BLOCKS.inc()
+    elif not results:
+        m.ZERO_RESULTS.inc()
+    if out.get("grounded") is False:
+        m.GROUNDING_FAILURES.inc()
+
+
+
+
+
 
     # -- Prepare the response body with the search results and metadata.
     body = SearchResponse(

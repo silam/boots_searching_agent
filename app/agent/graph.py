@@ -3,6 +3,8 @@
 
 
 
+from time import time
+import time
 from typing import Any, TypedDict
 import base64
 import io
@@ -59,13 +61,20 @@ class BootSearchAgent:
     # Validates the input query and updates the state with the allowed status and sanitized query.
     def input(self, state: AgentState)->AgentState:
         # print("Input state:", state)
+        t0 = time.perf_counter() # Record the start time for tracing the input validation process
         check = check_query(state.get("query",""), self.settings.max_query_length)
         
         if not check.allowed:
-            return {"blocked": True, "safe_query": check.text, "results": [],
-                    "answer": "Sorry, I can only help with finding boots. Please describe what you're looking for."}
+            return {
+                        "blocked": True, "safe_query": check.text, "results": [],
+                        "answer": "Sorry, I can only help with finding boots. Please describe what you're looking for.",
+                        "trace": _trace(state, "guard_input", t0, allowed=False, reasons=["empty request"])
+
+                    }
         else:
-            return {"blocked": False, "safe_query": check.text}
+            return {"blocked": False, "safe_query": check.text,
+                    "trace": _trace(state, "guard_input", t0, allowed=True, risk=check.risk_score, pii_redacted=check.pii_found)
+                    }
             
 
     # ================================================================ understanding
@@ -263,4 +272,26 @@ def _default_tools(state) -> list[str]:
         tools.append("image")
     return tools
 
+# Trace the execution of the agent's nodes.
+# This function records the time taken for each node and any additional details.
+# It appends the trace information to the existing trace in the agent's state.
+# _trace creates a new list containing previous trace entries plus one new entry:
 
+# state.get("trace", []) gets existing entries, or an empty list if there are none.
+# "node": node records the node’s name.
+# "ms" records elapsed time since t0, in milliseconds, rounded to two decimal places. t0 should come from time.perf_counter().
+# The function returns the list; it does not modify state itself.
+# old = [{"node": "input"}]
+# [*old, {"node": "search"}]
+# [{"node": "input"}, {"node": "search"}]
+# _trace(state, "search", t0,                                 results=3, strategy="hybrid")
+# New entry: {"node": "search", "ms": ...,                    "results": 3, "strategy": "hybrid"}
+def _trace(state: AgentState, node: str, t0: float, **detail) -> list[dict]:
+    return [
+                *state.get("trace", []), # The single * unpacks the existing list into the new list:
+                {
+                    "node": node, 
+                    "ms": round((time.perf_counter() - t0) * 1000, 2), 
+                    **detail # Additional details for the trace entry, collects extra keyword arguments into a dictionary. Inside the new entry, **detail unpacks that dictionary
+                }
+        ]
