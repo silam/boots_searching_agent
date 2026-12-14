@@ -27,6 +27,7 @@ htmlcov/
 .pytype/
 
 # Build and packaging output
+node_modules/
 build/
 dist/
 *.egg-info/

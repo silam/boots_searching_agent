@@ -4,7 +4,7 @@
 
 **Find the right boots with words, pictures, or both.**
 
-A multimodal search demo combining a Streamlit storefront, a FastAPI backend,
+A multimodal search demo combining a React and Tailwind CSS storefront, a FastAPI backend,
 and an agent that brings keyword, semantic, and visual retrieval together.
 
 [Get started](#quick-start-with-docker) · [Architecture](#architecture) ·
@@ -28,7 +28,7 @@ and an agent that brings keyword, semantic, and visual retrieval together.
 
 ```mermaid
 flowchart LR
-    U["Shopper"] --> UI["Streamlit UI<br/>:8501"]
+    U["Shopper"] --> UI["React UI<br/>:8501"]
     UI -->|"HTTP requests"| API["FastAPI<br/>:8000"]
     API --> A["LangGraph search agent"]
     A --> P["Parse query<br/>and select retrievers"]
@@ -73,7 +73,7 @@ correct. See [known limitations](#known-limitations) for current behavior.
 
 | Component | Responsibility |
 |---|---|
-| [Streamlit UI](ui/streamlit_app.py) | Search inputs, filters, API calls, and result cards |
+| [React UI](ui/src/App.jsx) | Search inputs, filters, API calls, and result cards |
 | [FastAPI service](app/api/main.py) | Search, catalog, health endpoints, and image serving |
 | [Search agent](app/agent/graph.py) | Query understanding, retrieval planning, and answer generation |
 | [Retrieval](app/retrieval/) | BM25, Qdrant vector search, and rank fusion |
@@ -94,7 +94,7 @@ and `8501`. The embedding dependencies and models are large.
    ```
 
 3. Open **[the app](http://localhost:8501)**. The
-   **[API documentation](http://localhost:8000/docs)** is available separately.
+   **[API documentation](http://localhost:8501/docs)** is available through the frontend.
 
 The backend builds its search index at startup; the frontend waits until the
 backend health check passes. The first startup can take several minutes while
@@ -122,13 +122,11 @@ locally. Never commit credentials.
 | `HF_TOKEN` | Optional Hugging Face token for authenticated model downloads | Empty |
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
-| `PUBLIC_API_URL` | Browser-visible base URL for the UI's API docs link | `http://localhost:8000` |
 
 An Anthropic key is optional; API calls may incur charges. The `lite` embedding
-implementation is currently empty, so use `clip`. The UI calls the backend at
-`http://backend:8000` inside the Compose network. When accessing the UI from
-another computer, set `PUBLIC_API_URL` to the externally reachable backend URL;
-it changes the **docs link**, not the internal connection.
+implementation is currently empty, so use `clip`. The frontend proxies API
+and image requests to `http://backend:8000` inside the Compose network, so
+the browser only needs access to the frontend port.
 
 Compose passes only the variables listed above into its services; other values
 in `.env.example`, including `QDRANT_URL`, are not automatically passed to the
@@ -136,13 +134,13 @@ containers. The `.env` file is excluded from the Docker build context.
 
 ## Run locally without Docker
 
-The Docker image uses Python 3.14. For a local Windows PowerShell setup:
+The backend Docker image uses Python 3.14. For a local Windows PowerShell setup,
+install Python 3.14 and Node.js 22 or later:
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m pip install -r ui\requirements.txt
 ```
 
 In the first terminal, start the API and wait for startup to finish:
@@ -151,15 +149,21 @@ In the first terminal, start the API and wait for startup to finish:
 python -m uvicorn app.api.main:app --reload
 ```
 
-In a second terminal, activate the same environment and start the UI:
+In a second terminal, install the frontend dependencies and start the UI:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python -m streamlit run ui\streamlit_app.py
+Set-Location ui
+npm ci
+npm run dev
 ```
 
-Open [localhost:8501](http://localhost:8501). The UI defaults to the API at
-`http://localhost:8000`.
+Open [localhost:8501](http://localhost:8501). The Vite development server
+proxies API and image requests to `http://localhost:8000`. Set `BACKEND_URL`
+before starting Vite if the backend is elsewhere. Run `npm test` and
+`npm run build` in `ui` to test and build the frontend.
+
+The previous Streamlit implementation remains in `ui/streamlit_app.py` as a
+legacy alternative; Docker Compose runs the React frontend.
 
 For local API or UI processes, set optional environment variables in the
 terminal **before** starting the process. The API does not automatically load
@@ -174,7 +178,7 @@ separate ingestion run is not needed for the default in-memory backend.
    angles.
 3. Choose a search strategy and result count in the sidebar. You can also
    supply explicit category, color, waterproof, safety-toe, and maximum-price
-   filters; see the category caveat below.
+   filters.
 4. Select **Search**. Result cards show the product, score, contributing
    retrievers, and any available image or matching evidence.
 
@@ -291,9 +295,6 @@ the configured text and image collections.
 - Query parsing can infer filters from text, but retrieval currently uses the
   explicit request filters rather than those inferred filters. Use the sidebar
   or API `filters` for constraints.
-- The sidebar's `cowboy` and `fashion` category options are not valid backend
-  category values and can cause request validation errors. The backend accepts
-  `work`, `hiking`, `western`, `chelsea`, `rain`, and `logger`.
 - Some catalog image paths do not have corresponding files; those photos cannot
   be displayed or indexed.
 - The reflection node does not currently retry searches or relax filters.
@@ -317,7 +318,7 @@ app/
 data/raw/       Catalog and product images
 scripts/        Standalone ingestion
 tests/          Automated tests
-ui/             Streamlit frontend and its dependencies
+ui/             React frontend, components, and legacy Streamlit app
 Dockerfile      Backend and frontend image targets
 compose.yaml    Two-service deployment
 ```
