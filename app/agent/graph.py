@@ -68,13 +68,14 @@ class BootSearchAgent:
             return {
                         "blocked": True, "safe_query": check.text, "results": [],
                         "answer": "Sorry, I can only help with finding boots. Please describe what you're looking for.",
-                        "trace": _trace(state, "guard_input", t0, allowed=False, reasons=["empty request"])
+                        "trace": _trace(state, "guard_input", t0, allowed=False, risk=check.risk_score, reasons=check.reasons)
 
                     }
         else:
             return {"blocked": False, "safe_query": check.text,
                     "trace": _trace(state, "guard_input", t0, allowed=True, risk=check.risk_score, pii_redacted=check.pii_found)
                     }
+
             
 
     # ================================================================ understanding

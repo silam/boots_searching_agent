@@ -11,6 +11,13 @@ COPY data/raw ./data/raw
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
+FROM base AS streamlit
+COPY ui/requirements.txt ./ui/requirements.txt
+RUN pip install --no-cache-dir -r ui/requirements.txt
+COPY ui/streamlit_app.py ./ui/streamlit_app.py
+EXPOSE 8502
+CMD ["python", "-m", "streamlit", "run", "ui/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8502", "--server.headless=true"]
+
 FROM node:22-alpine AS frontend-build
 WORKDIR /app/ui
 COPY ui/package*.json ./

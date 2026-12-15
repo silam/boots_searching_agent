@@ -4,8 +4,8 @@
 
 **Find the right boots with words, pictures, or both.**
 
-A multimodal search demo combining a React and Tailwind CSS storefront, a FastAPI backend,
-and an agent that brings keyword, semantic, and visual retrieval together.
+A multimodal search demo combining React and Streamlit storefronts, a FastAPI
+backend, and an agent that brings keyword, semantic, and visual retrieval together.
 
 [Get started](#quick-start-with-docker) · [Architecture](#architecture) ·
 [Search guide](#using-the-app) · [API](#api-reference) · [Known limitations](#known-limitations)
@@ -21,7 +21,7 @@ and an agent that brings keyword, semantic, and visual retrieval together.
 | **Search** | Describe a boot, enter an ID such as `BOOT-042`, or upload reference photos. |
 | **Compare** | Switch between automatic, hybrid, keyword, semantic, and image search. |
 | **Explore** | View ranked results, product details, source badges, evidence, and available photos. |
-| **Run** | Start the frontend and backend together with Docker Compose. |
+| **Run** | Start both frontends and the backend together with Docker Compose. |
 
 ## Demo: http://ec2-52-20-18-113.compute-1.amazonaws.com:8501/
 ## Architecture
@@ -29,7 +29,9 @@ and an agent that brings keyword, semantic, and visual retrieval together.
 ```mermaid
 flowchart LR
     U["Shopper"] --> UI["React UI<br/>:8501"]
+    U --> ST["Streamlit UI<br/>:8502"]
     UI -->|"HTTP requests"| API["FastAPI<br/>:8000"]
+    ST -->|"HTTP requests"| API
     API --> A["LangGraph search agent"]
     A --> P["Parse query<br/>and select retrievers"]
     P --> K["BM25<br/>keyword search"]
@@ -74,6 +76,7 @@ correct. See [known limitations](#known-limitations) for current behavior.
 | Component | Responsibility |
 |---|---|
 | [React UI](ui/src/App.jsx) | Search inputs, filters, API calls, and result cards |
+| [Streamlit UI](ui/streamlit_app.py) | Alternative search interface |
 | [FastAPI service](app/api/main.py) | Search, catalog, health endpoints, and image serving |
 | [Search agent](app/agent/graph.py) | Query understanding, retrieval planning, and answer generation |
 | [Retrieval](app/retrieval/) | BM25, Qdrant vector search, and rank fusion |
@@ -83,8 +86,8 @@ correct. See [known limitations](#known-limitations) for current behavior.
 ## Quick start with Docker
 
 **Requirements:** Docker Desktop (or Docker Engine with Compose), internet
-access for the initial image build and model downloads, and free ports `8000`
-and `8501`. The embedding dependencies and models are large.
+access for the initial image build and model downloads, and free ports `8000`,
+`8501`, and `8502`. The embedding dependencies and models are large.
 
 1. Start Docker Desktop.
 2. From the project root, run:
@@ -93,10 +96,10 @@ and `8501`. The embedding dependencies and models are large.
    docker compose up --build
    ```
 
-3. Open **[the app](http://localhost:8501)**. The
-   **[API documentation](http://localhost:8501/docs)** is available through the frontend.
+3. Open **[React](http://localhost:8501)** or **[Streamlit](http://localhost:8502)**.
+   The **[API documentation](http://localhost:8501/docs)** is available through React.
 
-The backend builds its search index at startup; the frontend waits until the
+The backend builds its search index at startup; both frontends wait until the
 backend health check passes. The first startup can take several minutes while
 models download and the catalog is indexed. A named `model-cache` volume
 retains downloaded models between restarts.
@@ -122,11 +125,14 @@ locally. Never commit credentials.
 | `HF_TOKEN` | Optional Hugging Face token for authenticated model downloads | Empty |
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
+| `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
 
 An Anthropic key is optional; API calls may incur charges. The `lite` embedding
-implementation is currently empty, so use `clip`. The frontend proxies API
+implementation is currently empty, so use `clip`. The React frontend proxies API
 and image requests to `http://backend:8000` inside the Compose network, so
-the browser only needs access to the frontend port.
+the browser only needs access to the frontend port. Streamlit also calls
+`http://backend:8000` inside the Compose network; set `PUBLIC_API_URL` to
+the browser-accessible API URL when using its docs link from another computer.
 
 Compose passes only the variables listed above into its services; other values
 in `.env.example`, including `QDRANT_URL`, are not automatically passed to the
@@ -149,7 +155,7 @@ In the first terminal, start the API and wait for startup to finish:
 python -m uvicorn app.api.main:app --reload
 ```
 
-In a second terminal, install the frontend dependencies and start the UI:
+In a second terminal, install the frontend dependencies and start React:
 
 ```powershell
 Set-Location ui
@@ -162,8 +168,16 @@ proxies API and image requests to `http://localhost:8000`. Set `BACKEND_URL`
 before starting Vite if the backend is elsewhere. Run `npm test` and
 `npm run build` in `ui` to test and build the frontend.
 
-The previous Streamlit implementation remains in `ui/streamlit_app.py` as a
-legacy alternative; Docker Compose runs the React frontend.
+To run Streamlit as well, activate the Python environment in a third terminal:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r ui\requirements.txt
+python -m streamlit run ui\streamlit_app.py --server.port 8502
+```
+
+Open [localhost:8502](http://localhost:8502) for Streamlit. Both local UIs
+default to the API at `http://localhost:8000`.
 
 For local API or UI processes, set optional environment variables in the
 terminal **before** starting the process. The API does not automatically load
@@ -295,6 +309,8 @@ the configured text and image collections.
 - Query parsing can infer filters from text, but retrieval currently uses the
   explicit request filters rather than those inferred filters. Use the sidebar
   or API `filters` for constraints.
+- Streamlit's `cowboy` and `fashion` category filters are not valid backend
+  category values and can cause request validation errors.
 - Some catalog image paths do not have corresponding files; those photos cannot
   be displayed or indexed.
 - The reflection node does not currently retry searches or relax filters.
@@ -318,7 +334,7 @@ app/
 data/raw/       Catalog and product images
 scripts/        Standalone ingestion
 tests/          Automated tests
-ui/             React frontend, components, and legacy Streamlit app
+ui/             React frontend, components, and Streamlit app
 Dockerfile      Backend and frontend image targets
-compose.yaml    Two-service deployment
+compose.yaml    Backend and two frontend services
 ```
