@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 8501",
+    "dev": "vite --host 0.0.0.0 --port 8502 --strictPort",
     "build": "vite build",
     "test": "vitest run"
   },

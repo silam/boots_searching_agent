@@ -28,8 +28,8 @@ backend, and an agent that brings keyword, semantic, and visual retrieval togeth
 
 ```mermaid
 flowchart LR
-    U["Shopper"] --> UI["React UI<br/>:8501"]
-    U --> ST["Streamlit UI<br/>:8502"]
+    U["Shopper"] --> UI["React UI<br/>:8502"]
+    U --> ST["Streamlit UI<br/>:8501"]
     UI -->|"HTTP requests"| API["FastAPI<br/>:8000"]
     ST -->|"HTTP requests"| API
     API --> A["LangGraph search agent"]
@@ -96,8 +96,8 @@ access for the initial image build and model downloads, and free ports `8000`,
    docker compose up --build
    ```
 
-3. Open **[React](http://localhost:8501)** or **[Streamlit](http://localhost:8502)**.
-   The **[API documentation](http://localhost:8501/docs)** is available through React.
+3. Open **[Streamlit](http://localhost:8501)** or **[React](http://localhost:8502)**.
+   The **[API documentation](http://localhost:8502/docs)** is available through React.
 
 The backend builds its search index at startup; both frontends wait until the
 backend health check passes. The first startup can take several minutes while
@@ -163,7 +163,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:8501](http://localhost:8501). The Vite development server
+Open [localhost:8502](http://localhost:8502). The Vite development server
 proxies API and image requests to `http://localhost:8000`. Set `BACKEND_URL`
 before starting Vite if the backend is elsewhere. Run `npm test` and
 `npm run build` in `ui` to test and build the frontend.
@@ -173,10 +173,10 @@ To run Streamlit as well, activate the Python environment in a third terminal:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r ui\requirements.txt
-python -m streamlit run ui\streamlit_app.py --server.port 8502
+python -m streamlit run ui\streamlit_app.py --server.port 8501
 ```
 
-Open [localhost:8502](http://localhost:8502) for Streamlit. Both local UIs
+Open [localhost:8501](http://localhost:8501) for Streamlit. Both local UIs
 default to the API at `http://localhost:8000`.
 
 For local API or UI processes, set optional environment variables in the

@@ -24,7 +24,7 @@ services:
       context: .
       target: frontend
     ports:
-      - "8501:8501"
+      - "8502:8502"
     depends_on:
       backend:
         condition: service_healthy
@@ -37,7 +37,7 @@ services:
       API_URL: http://backend:8000
       PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
     ports:
-      - "8502:8502"
+      - "8501:8501"
     depends_on:
       backend:
         condition: service_healthy
