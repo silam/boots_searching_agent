@@ -196,6 +196,14 @@ if res:
     st.subheader("Answer")
     st.info(md(res["answer"]))
 
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("Latency", f"{res['latency_ms']:.0f} ms")
+    m2.metric("Cache", "hit" if res.get("cache_hit") else "miss")
+    m3.metric("Understood by", res["understood_by"])
+    m4.metric("Prompt variant", res["variant"])
+    m5.metric("LLM cost", f"${res.get('llm', {}).get('cost_usd', 0):.4f}")
+    st.caption(md(f"Tools: {', '.join(res['tools_used']) or '—'} · Filters: {res['filters_applied'] or 'none'}"))
+
     # ---- result grid
     st.subheader(f"Results ({len(res['results'])})")
     cols = st.columns(4)
