@@ -25,7 +25,7 @@ def main() -> None:
             report = evaluate(dataset, args.api_url, args.k, session)
     except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
         parser.exit(1, f"Recall evaluation failed: {exc}\n")
-    print(json.dumps(report, indent=2))
+    # print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

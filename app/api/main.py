@@ -159,12 +159,12 @@ def search(req: SearchRequest, request: Request):
     if req.mode == "image" and not images:
         raise HTTPException(422, "At least one image must be provided for image mode")
 
-    print(f"Images: {images}")
-    print(f"Query: {req.query}")
-    print(f"Mode: {req.mode}")
-    print(f"Filters: {req.filters}")
-    print(f"Top K: {req.top_k}")    
-    print(f"Variant: A")
+    # print(f"Images: {images}")
+    # print(f"Query: {req.query}")
+    # print(f"Mode: {req.mode}")
+    # print(f"Filters: {req.filters}")
+    # print(f"Top K: {req.top_k}")
+    # print(f"Variant: A")
     
     # ---------------- run the agent
     try:

@@ -9,6 +9,7 @@ from app.embedding.base import ImageEmbedder, TextEmbedder
 from app.retrieval.bm25_index import BM25Index
 from app.retrieval.qdrant_store import QdrantStore
 from app.retrieval.fusion import reciprocal_rank_fusion
+from tests.test_recall import boot
 
 class RetrievalPlan(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -136,11 +137,17 @@ class SearchEngine:
 
     # ------------------------------------------------------------- fusion
     def fuse(self, results: dict[str, list[RetrievedItem]], plan: RetrievalPlan) -> list[SearchResult]:
+        # print(f"Fusing results for query: {plan.query} with results:  {results}")
+        
         fused = reciprocal_rank_fusion(results, plan.weights, self.rrf_k)
+
+        # print(f"Fused results: {fused}")
+
+
         out: list[SearchResult] = []
         for boot_id, score, sources, evidence, photo in fused:
             boot = self.catalog.get(boot_id)
-            if boot is None or not plan.filters.matches(boot):   # final safety net for every retriever
+            if boot is None or (plan.filters is not None and not plan.filters.matches(boot)):
                 continue
             out.append(SearchResult(boot=boot, score=round(score, 5), sources=sources, evidence=evidence,
                                     matched_image=photo[0] if photo else None,
@@ -148,3 +155,11 @@ class SearchEngine:
             if len(out) >= plan.top_k:
                 break
         return out
+
+    def run(self, plan: RetrievalPlan) -> list[SearchResult]:
+
+        # print(f"Running retrieval for plan: {plan}")
+        results, _ = self.retrieve(plan)
+
+        # print(f"Retrieved results: {results}")
+        return self.fuse(results, plan)

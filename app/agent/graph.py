@@ -40,7 +40,14 @@ class AgentState(TypedDict, total=False):
     filters: Any
     blocked: bool
     safe_query: str
+    search_text: str
+    intent: str
+    relaxed: list[str]
+    clarifying_question: str | None
+    understood_by: str
     answer: str
+    grounded: bool
+    grounding_issues: list[str]
     results: list
     retriever_counts: dict[str, int]
     attempts: int
@@ -151,20 +158,32 @@ class BootSearchAgent:
     # Retrieves relevant chunks from the search engine based on the query and updates the state accordingly.
     def retrieve(self, state: AgentState) -> AgentState:
         # print("Retrieve state:", state )
-        plan = RetrievalPlan(query=state.get("safe_query") or state.get("query", ""),
-                             images=[_to_pil(i) for i in state.get("images") or []],
-                             tools=state.get("tools") or _default_tools(state),
-                             weights=state.get("weights") or {}, filters=state.get("user_filters"),
+        t0 = time.perf_counter()
+
+        plan = RetrievalPlan(query=state["search_text"], 
+                             images=state.get("images") or [], 
+                             tools=state["tools"],
+                             weights=state["weights"], 
+                             filters=state["filters"], 
                              top_k=state.get("top_k", 8))
 
         raw, latencies = self.engine.retrieve(plan)
         results = self.engine.fuse(raw, plan)
+
+        # print(f"Raw retrieval results: {raw}")
+        # print(f"Fused retrieval results: {results}")
+        # print(f"Retriever counts: {counts}")
+        # print(f"Latencies: {latencies}")
+
+
         counts = {k: len(v) for k, v in raw.items()}
-        return {
-                    "results": results, 
-                    "retriever_counts": counts, 
-                    "attempts": state.get("attempts", 0) + 1
-               }
+        return {"results": results, 
+                "retriever_counts": counts, 
+                "attempts": state.get("attempts", 0) + 1,
+                "trace": _trace(state, "retrieve", t0, attempt=state.get("attempts", 0) + 1, per_tool_hits=counts,
+                                per_tool_ms={k: round(v, 2) for k, v in latencies.items()}, fused=len(results))}
+
+
 
     # ================================================================ reflection
     # Reflect node: if the search results are unsatisfactory, relax filters and retry

@@ -105,7 +105,7 @@ def fetch_gallery(boot_id: str) -> list[dict]:
 
 # Fetch an image from a URL with error handling
 def fetch_image(url: str) -> bytes | None:
-    print(f"Fetching image from URL: {url}")
+    # print(f"Fetching image from URL: {url}")
     try:
         #resp = requests.get(url, headers=HEADERS, timeout=10)
         resp = requests.get(urljoin(API_URL + "/", url), headers=HEADERS, timeout=10)
@@ -272,11 +272,11 @@ if res:
     label = {"keyword": "BM25", "semantic": "vector", "image": "image", "text_to_image": "CLIP text→image"}
     for i, item in enumerate(res["results"]):
         b = item["boot"]
-        print(f"Processing item: {item['boot']}")
+        # print(f"Processing item: {item['boot']}")
         with cols[i % 4]:
             with st.container(border=True):
                 if item.get("image_url") and (img := fetch_image(item["image_url"])):
-                    print(f"Displaying image for item: {item['image_url']}")
+                    # print(f"Displaying image for item: {item['image_url']}")
                     # when an image retriever found this boot, show the photo that matched
                     cap = (f"matched: {item['matched_view'].replace('_', ' ')} view"
                            if item.get("matched_view") else None)
