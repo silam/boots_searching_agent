@@ -189,7 +189,9 @@ separate ingestion run is not needed for the default in-memory backend.
 1. Enter a description such as `waterproof hiking boots under $200`, an exact
    product ID, or select an example.
 2. Optionally upload up to **five** photos of the same boot from different
-   angles.
+   angles. In Streamlit, choose **Upload photos** to open the photo dialog,
+   then load files or take a photo and confirm it. Camera access requires browser permission and HTTPS
+   when accessing the app remotely (localhost also works).
 3. Choose a search strategy and result count in the sidebar. You can also
    supply explicit category, color, waterproof, safety-toe, and maximum-price
    filters.
