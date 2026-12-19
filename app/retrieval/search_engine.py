@@ -9,7 +9,6 @@ from app.embedding.base import ImageEmbedder, TextEmbedder
 from app.retrieval.bm25_index import BM25Index
 from app.retrieval.qdrant_store import QdrantStore
 from app.retrieval.fusion import reciprocal_rank_fusion
-from tests.test_recall import boot
 
 class RetrievalPlan(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)

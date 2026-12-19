@@ -104,10 +104,19 @@ def evaluate(systems: list[str] | None = None,
         (golden_path or s.data_dir / "eval" / "golden_set.json").read_text())["queries"]
 
     def run_system(name: str, query: str) -> list[str]:
-            if name == "agent":    # full pipeline incl. filter extraction + reflection
-                return [r.boot.id for r in agent.run(query=query, top_k=10).get("results", [])]
-            tools = {"keyword": ["keyword"], "semantic": ["semantic"], "hybrid": ["keyword", "semantic"]}[name]
-            return [r.boot.id for r in engine.run(RetrievalPlan(query=query, tools=tools, top_k=10))]
+
+        # full pipeline incl. filter extraction + reflection
+        # run the graph-based agent for the query
+        if name == "agent":    
+            return [r.boot.id for r in agent.run(query=query, top_k=10).get("results", [])]
+        
+        tools = {"keyword": ["keyword"], "semantic": ["semantic"], "hybrid": ["keyword", "semantic"]}[name]
+        # engine.run executes the retrieval plan with the specified tools and top_k
+        # Execute the retrieval plan using the specified tools and top_k
+
+        # Run the retrieval plan and collect the boot IDs from the results
+        
+        return [r.boot.id for r in engine.run(RetrievalPlan(query=query, tools=tools, top_k=10))]
     
 
     

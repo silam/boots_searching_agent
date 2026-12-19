@@ -259,9 +259,16 @@ class BootSearchAgent:
     # Run the agent with the given query, images, and parameters.
     def run(self, query: str = "", images=None, mode: str = "auto", user_filters: Filters | None = None,
             top_k: int = 8, variant: str = "A") -> AgentState:
+        
+        
         return self.graph.invoke({
-            "query": query, "images": _as_list(images), "mode": mode, "user_filters": user_filters or Filters(),
-            "top_k": top_k, "variant": variant, "trace": [], "usage": LLMUsage(),
+            "query": query, 
+            "images": _as_list(images), 
+            "mode": mode, 
+            "user_filters": user_filters or Filters(),
+            "top_k": top_k, 
+            "variant": variant, 
+            "trace": [], "usage": LLMUsage(),
         })
 
 
