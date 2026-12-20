@@ -164,7 +164,7 @@ jobs:
           set -euo pipefail
 
           # Change this path to your existing checkout on EC2.
-          cd /home/ubuntu/boots_searching_agent
+          cd /home/ubuntu/dev/boots_searching_agent
 
           deploy_sha="$1"
 
@@ -229,7 +229,7 @@ If deployment fails, inspect the GitHub Actions log. On EC2, these commands show
 container status and logs:
 
 ```bash
-cd /home/ubuntu/boots_searching_agent
+cd /home/ubuntu/dev/boots_searching_agent
 docker compose ps
 docker compose logs --tail=100 backend
 ```
