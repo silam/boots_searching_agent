@@ -26,7 +26,7 @@ docker compose ps
 Make sure the repository is already cloned on EC2, for example:
 
 ```bash
-cd /home/ubuntu/boots_searching_agent
+cd /home/ubuntu/dev/boots_searching_agent
 git branch --show-current
 git status
 ```
