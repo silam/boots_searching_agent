@@ -1,0 +1,83 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ec2-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+
+      - name: Deploy commit to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            "$EC2_USER@$EC2_HOST" \
+            bash -s -- "$DEPLOY_SHA" <<'REMOTE'
+          set -euo pipefail
+
+          # Change this path to your existing checkout on EC2.
+          cd /home/ubuntu/boots_searching_agent
+
+          deploy_sha="$1"
+
+          if [[ ! "$deploy_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid deployment commit."
+            exit 1
+          fi
+
+          if [[ "$(git branch --show-current)" != "main" ]]; then
+            echo "EC2 checkout must be on main."
+            exit 1
+          fi
+
+          if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+            echo "EC2 has modified tracked files; refusing to overwrite them."
+            exit 1
+          fi
+
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+
+          # Deploy only commits in main and never move the server backwards.
+          git merge-base --is-ancestor "$deploy_sha" refs/remotes/origin/main
+          git merge-base --is-ancestor HEAD "$deploy_sha"
+          git merge --ff-only "$deploy_sha"
+
+          docker compose up -d --build --wait --wait-timeout 900
+          docker compose ps
+
+          # Check the backend and both frontends.
+          curl --fail --silent --show-error http://localhost:8000/ready > /dev/null
+          curl --fail --silent --show-error http://localhost:8502/ > /dev/null
+          curl --fail --silent --show-error http://localhost:8501/_stcore/health > /dev/null
+
+          echo "Deployed commit $deploy_sha"
+          REMOTE
