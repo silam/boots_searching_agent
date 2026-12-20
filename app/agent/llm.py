@@ -49,10 +49,15 @@ class LLMClient:
         # Call the complete method to get the LLM's response as text.
         # Get the LLM's response as text.
         # If the response is empty, return None.
-        text = self.complete(system, user, usage, max_tokens=300)
+        text = self.complete(system, user, usage, max_tokens=3000)
+
+        # print(f"LLM response text: {text}")
+        # print(f"LLM usage before parsing JSON: {usage}")
         if not text:
             return None
-        match = re.search(r"\{.*\}", text, re.S)   # tolerate stray prose / code fences
+
+        # Extract the first JSON object from the LLM response text.
+        match = re.search(r"\{.*\}", text, re.S)  
         try:
             return json.loads(match.group()) if match else None
         except json.JSONDecodeError:

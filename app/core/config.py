@@ -31,7 +31,7 @@ class Settings(BaseSettings):
        
     anthropic_api_key: str | None = None
     llm_model: str = "claude-haiku-5-5"
-    llm_max_tokens: int = 600
+    llm_max_tokens: int = 3000
     llm_timeout_s: float = 20.0
     llm_input_cost_per_mtok: float = 1.0
     llm_output_cost_per_mtok: float = 5.0

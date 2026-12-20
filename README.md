@@ -238,6 +238,16 @@ before requesting them.
 The gallery endpoint returns a list of objects with `view` and `url` fields,
 where each `url` is also relative to the API origin.
 
+## Evaluate LLM answers
+
+With `ANTHROPIC_API_KEY` set, run `python -m app.evaluation.llm_eval` from
+the project root. RAGAS uses the configured Anthropic model and the search
+engine's text embedder to score faithfulness and answer relevancy. Its
+harmfulness score is binary (1 means harmful, 0 means not harmful). Both the
+LLM judge and RAGAS summaries report 1 if any evaluated answer is harmful,
+otherwise 0. Evaluation sends queries, answers and context
+to Anthropic and may incur charges.
+
 ## Evaluate Recall@K
 
 The offline evaluator measures the fraction of labeled relevant boot IDs in
