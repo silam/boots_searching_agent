@@ -20,3 +20,4 @@ torch # Required for open_clip_torch and other PyTorch-based operations
 python-dotenv==1.2.4 # Load local environment variables
 ragas>=0.4.4,<0.5 # Collections-based RAGAS metrics for LLM answer evaluation
 datasets # Dataset support for RAGAS evaluation
+scikit-network # 
