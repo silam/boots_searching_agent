@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - Using-react-app
   workflow_dispatch:
 
 permissions:
