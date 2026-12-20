@@ -332,7 +332,7 @@ the configured text and image collections.
   currently enforce an API key, and search requests and image data are logged
   by the backend. Restrict network access and review logging before exposing it.
 
-## Project layout
+## Project layout  
 
 ```text
 app/
