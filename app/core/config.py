@@ -47,8 +47,14 @@ class Settings(BaseSettings):
     # ---- directories for raw and processed data
     data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
 
-    @property
+    # ---- cache
+    redis_url: str | None = None  # e.g. redis://redis:6379/0 ; None -> in-process TTL cache
+    cache_ttl_s: int = 600    
+    
+    
+    
     # Directory for raw data files.
+    @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
 

@@ -9,8 +9,9 @@ from contextlib import asynccontextmanager
 from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
-from app import __version__
+from app import __version__, cache
 from app.agent.llm import LLMClient
+from app.agent.prompts import PROMPT_VERSION
 from app.api.schemas import ResultItem, SearchRequest, SearchResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
@@ -23,11 +24,14 @@ from app.retrieval.search_engine import SearchEngine
 from urllib.parse import quote
 from app.guardrails.input_guard import load_image
 from app.api import metrics as m
+from app.cache.cache import build_cache, make_key
 
 settings = get_settings()
 
 class AppState:
     agent: BootSearchAgent
+    cache = None
+
 
 state = AppState()
 
@@ -38,6 +42,8 @@ state = AppState()
 async def lifespan(app: FastAPI):
     engine = get_engine()
     state.agent = BootSearchAgent(engine, LLMClient(settings), settings)
+    state.cache = build_cache(settings.redis_url)
+
     yield
 
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
@@ -101,6 +107,7 @@ def ready():
         "images": engine.store.count(engine.store.image_collection),
         "embedders": {"text": engine.text_embedder.name, "image": engine.image_embedder.name},
         "tools": engine.available_tools(),
+        "cache": state.cache.backend,
         "llm": state.agent.llm.model if state.agent.llm.available else "disabled (rule-based fallback)"
         
     }
@@ -159,12 +166,31 @@ def search(req: SearchRequest, request: Request):
     if req.mode == "image" and not images:
         raise HTTPException(422, "At least one image must be provided for image mode")
 
-    # print(f"Images: {images}")
-    # print(f"Query: {req.query}")
-    # print(f"Mode: {req.mode}")
-    # print(f"Filters: {req.filters}")
-    # print(f"Top K: {req.top_k}")
-    # print(f"Variant: A")
+    # ----------------- Cache lookup
+    key = make_key({
+        "query": req.query,
+        "images": image_hashes,
+        "mode": req.mode,
+        "filters": req.filters.model_dump(exclude_none=True),
+        "top_k": req.top_k,
+        "variant": "A",
+        "pv": PROMPT_VERSION,
+        "n": len(state.agent.engine.catalog)
+    })
+
+    if req.use_cache and (cached := state.cache.get(key)):
+        m.CACHE_HITS.inc()
+        cached = dict(cached)
+        cached.update(request_id=rid, 
+                      cache_hit=True, 
+                      latency_ms=round((time.perf_counter() - t0) * 1000, 2))
+
+        return cached
+
+    
+    m.CACHE_MISSES.inc()
+
+
     
     # ---------------- run the agent
     try:
@@ -192,7 +218,14 @@ def search(req: SearchRequest, request: Request):
     if out.get("grounded") is False:
         m.GROUNDING_FAILURES.inc()
 
+    m.SEARCHES.labels(req.mode, out.get("understood_by", "blocked")).inc()
 
+    if usage:
+        m.LLM_TOKENS.labels("input").inc(usage.input_tokens)
+        m.LLM_TOKENS.labels("output").inc(usage.output_tokens)
+        m.LLM_COST.inc(usage.cost_usd)
+        for err in usage.errors:
+            m.LLM_ERRORS.labels(err).inc()
 
 
 
@@ -218,25 +251,13 @@ def search(req: SearchRequest, request: Request):
         trace=out.get("trace", []),
     ).model_dump(mode="json")
 
+
+    if req.use_cache and not out.get("blocked"):
+        state.cache.set(key, body, settings.cache_ttl_s)
+        
     return body
 
-    # catalog = state.agent.engine.catalog
-    # results = []
-    # for r in out.get("results") or []:
-    #     boot = catalog[r.boot_id]
-    #     gallery = [f"/images/{im.path.removeprefix('images/')}" for im in boot.images]
-    #     matched = f"/images/{r.matched_image.removeprefix('images/')}" if r.matched_image else None
-    #     results.append(ResultItem(
-    #         boot=boot, score=r.score, sources=r.sources, evidence=r.evidence,
-    #         image_url=matched or (gallery[0] if gallery else None),
-    #         matched_view=r.matched_view, image_urls=gallery))
-
-    # return SearchResponse(
-    #     request_id=uuid.uuid4().hex, answer=out.get("answer", ""), results=results,
-    #     filters_applied=req.filters.model_dump(exclude_none=True),
-    #     tools_used=list((out.get("retriever_counts") or {}).keys()),
-    #     understood_by="rules", variant="A", latency_ms=(time.perf_counter() - t0) * 1000)
-
+   
 
 app.include_router(router)
 app.include_router(router, prefix="/api", include_in_schema=False)
