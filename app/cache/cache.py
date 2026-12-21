@@ -95,6 +95,6 @@ def build_cache(redis_url: str | None) -> Cache:
         try:
             return RedisCache(redis_url)
         except Exception:
-            print("Redis is unavailable")
-        return MemoryCache()
+            print("Redis is unavailable, falling back to memory cache")
+    return MemoryCache()
 

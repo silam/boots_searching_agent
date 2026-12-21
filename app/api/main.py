@@ -1,5 +1,6 @@
 import base64
 import binascii
+import contextvars
 import hashlib
 import io
 import time
@@ -49,13 +50,39 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
               description="Agentic multimodal boot search")
 
-   
+
+
+
 # ------------------------------------------------------------------ CORS middleware
 # Configures Cross-Origin Resource Sharing (CORS) to allow requests from specified origins.
 # This allows the frontend to make requests to the API from different origins.
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
                    allow_methods=["*"], allow_headers=["*"])
 
+# Context variable for storing the request ID for each incoming HTTP request.
+request_id_var = contextvars.ContextVar("request_id")
+# ------------------------------------------------------------------ middleware
+# Observes and records HTTP request metrics, including request ID, response time, and status code.
+# This middleware captures the start time of the request, generates a unique request ID if not provided,
+# and records the response status and latency. It also sets the appropriate headers in the response.
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    request_id_var.set(rid)
+    t0 = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else "unmatched"     # route template -> low-cardinality labels
+        elapsed = time.perf_counter() - t0
+        m.HTTP_REQUESTS.labels(request.method, path, str(status)).inc()
+        m.HTTP_LATENCY.labels(request.method, path).observe(elapsed)
+    response.headers["x-request-id"] = rid
+    response.headers["x-response-time-ms"] = f"{elapsed * 1000:.1f}"
+    return response
 
 app.router.lifespan_context = lifespan
 
@@ -254,7 +281,7 @@ def search(req: SearchRequest, request: Request):
 
     if req.use_cache and not out.get("blocked"):
         state.cache.set(key, body, settings.cache_ttl_s)
-        
+
     return body
 
    

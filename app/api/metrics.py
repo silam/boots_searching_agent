@@ -18,3 +18,6 @@ LLM_COST = Counter("llm_cost_usd_total", "Estimated LLM spend (USD)") # Tracks t
 LLM_ERRORS = Counter("llm_errors_total", "LLM call errors", ["type"]) #`type` should indicate the kind of error (e.g., "timeout", "rate_limit").
 CACHE_HITS = Counter("cache_hits_total", "Cache hits") # Tracks the number of cache hits.
 CACHE_MISSES = Counter("cache_misses_total", "Cache misses") # Tracks the number of cache misses.
+HTTP_REQUESTS = Counter("http_requests_total", "HTTP requests", ["method", "path", "status"]) # Tracks the total number of HTTP requests, with labels for method, path, and status code.
+HTTP_LATENCY = Histogram("http_request_duration_seconds", "HTTP latency", ["method", "path"], #
+                         buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10)) # Tracks the HTTP request latency.
