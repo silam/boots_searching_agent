@@ -22,6 +22,7 @@ backend, and an agent that brings keyword, semantic, and visual retrieval togeth
 | **Compare** | Switch between automatic, hybrid, keyword, semantic, and image search. |
 | **Explore** | View ranked results, product details, source badges, evidence, and available photos. |
 | **Run** | Start both frontends and the backend together with Docker Compose. |
+| **Monitor** | Inspect application metrics in Prometheus and the provisioned Grafana dashboard. |
 
 ## Demo: http://ec2-52-20-18-113.compute-1.amazonaws.com:8501/
 ## Architecture
@@ -87,7 +88,8 @@ correct. See [known limitations](#known-limitations) for current behavior.
 
 **Requirements:** Docker Desktop (or Docker Engine with Compose), internet
 access for the initial image build and model downloads, and free ports `8000`,
-`8501`, and `8502`. The embedding dependencies and models are large.
+`8501`, `8502`, `9090`, and `3000`. The embedding dependencies and models are
+large.
 
 1. Start Docker Desktop.
 2. From the project root, run:
@@ -98,11 +100,22 @@ access for the initial image build and model downloads, and free ports `8000`,
 
 3. Open **[Streamlit](http://localhost:8501)** or **[React](http://localhost:8502)**.
    The **[API documentation](http://localhost:8502/docs)** is available through React.
+4. Open **[Grafana](http://localhost:3000)** (`admin` / `admin` by default) and
+   select the **Boot Search Agent** dashboard. Prometheus is available at
+   **[localhost:9090](http://localhost:9090)** and scrapes the backend every
+   15 seconds at `/metrics`.
 
 The backend builds its search index at startup; both frontends wait until the
 backend health check passes. The first startup can take several minutes while
 models download and the catalog is indexed. A named `model-cache` volume
-retains downloaded models between restarts.
+retains downloaded models between restarts. Prometheus and Grafana retain their
+data in named volumes.
+
+For anything other than a local development environment, set
+`GRAFANA_ADMIN_PASSWORD` in your `.env` file to a strong, unique password before
+starting the stack. The `/metrics` endpoint is unauthenticated, so do not
+expose the backend or monitoring ports publicly without appropriate network
+access controls.
 
 ```powershell
 docker compose logs -f backend   # Follow backend startup
@@ -126,6 +139,8 @@ locally. Never commit credentials.
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
 | `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
+| `GRAFANA_ADMIN_USER` | Grafana administrator username | `admin` |
+| `GRAFANA_ADMIN_PASSWORD` | Grafana administrator password | `admin` (local only) |
 
 An Anthropic key is optional; API calls may incur charges. The `lite` embedding
 implementation is currently empty, so use `clip`. The React frontend proxies API

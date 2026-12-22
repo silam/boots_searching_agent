@@ -10,6 +10,8 @@ from contextlib import asynccontextmanager
 from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from app import __version__, cache
 from app.agent.llm import LLMClient
 from app.agent.prompts import PROMPT_VERSION
@@ -50,6 +52,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
               description="Agentic multimodal boot search")
 
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 
@@ -159,6 +164,8 @@ def search(req: SearchRequest, request: Request):
     # Preprocess the incoming request to extract valid images.
     # Extract valid images from the request, ignoring empty strings and the placeholder "string".
     t0 = time.perf_counter()
+    rid = request_id_var.get()
+
     # Swagger UI pre-fills string fields with the literal "string"; treat it and blanks as "no image".
     # Filter out empty or placeholder images from the request.
     # Collect all images from the request, excluding empty strings and the placeholder "string".
