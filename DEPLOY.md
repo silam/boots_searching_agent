@@ -235,6 +235,7 @@ docker compose logs --tail=100 backend
 ```
 
 **Important:** this rebuilds containers on the running instance, so expect a
-short interruption. The current vector store is in memory and is rebuilt on
-backend startup. Add a separate test job before `deploy` if you want deployment
-gated on automated tests.
+short interruption. Compose stores Qdrant data in a named volume, but the
+backend deletes and rebuilds its text and image collections on startup. Add a
+separate test job before `deploy` if you want deployment gated on automated
+tests.

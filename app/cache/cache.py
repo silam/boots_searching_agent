@@ -70,7 +70,7 @@ class RedisCache(Cache):
         import redis
         
         self.client = redis.Redis.from_url(url, socket_timeout=0.5,
-                        socket_connection_timeout=0.5 )
+                        socket_connect_timeout=0.5 )
         self.client.ping()
 
     def get(self, key: str) -> dict | None:

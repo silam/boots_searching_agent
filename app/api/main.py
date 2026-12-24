@@ -52,11 +52,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
               description="Agentic multimodal boot search")
 
-@app.get("/metrics", include_in_schema=False)
-def metrics():
-    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
-
-
 
 # ------------------------------------------------------------------ CORS middleware
 # Configures Cross-Origin Resource Sharing (CORS) to allow requests from specified origins.
@@ -100,6 +95,19 @@ app.mount("/images", StaticFiles(directory=settings.raw_dir / "images"), name="i
 # The router is used to define and group related API endpoints, which are then included in the main FastAPI app.
 
 router = APIRouter()
+
+
+
+# ------------------------------------------------------------------ metrics
+# Exposes Prometheus metrics for monitoring and observability.
+# This endpoint returns the current state of all Prometheus metrics, which can be scraped by a Prometheus server.
+# This endpoint is typically used by monitoring systems to collect metrics data.
+# Returns the metrics in the Prometheus exposition format.
+@router.get("/metrics", tags=["ops"])
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
 
 # ------------------------------------------------------------------ health
 @router.get("/health", tags=["ops"])

@@ -111,6 +111,16 @@ models download and the catalog is indexed. A named `model-cache` volume
 retains downloaded models between restarts. Prometheus and Grafana retain their
 data in named volumes.
 
+Compose also starts Redis for the search cache. Redis is accessible to the
+backend at `redis://redis:6379/0` on the Compose network; it is not exposed
+on the host. Cached data is temporary and is lost when the Redis container
+is recreated. If Redis is unavailable when the backend initializes, the app
+falls back to its in-memory cache. Check `/ready` for the active cache backend:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/ready | Select-Object -ExpandProperty cache
+```
+
 For anything other than a local development environment, set
 `GRAFANA_ADMIN_PASSWORD` in your `.env` file to a strong, unique password before
 starting the stack. The `/metrics` endpoint is unauthenticated, so do not
@@ -122,9 +132,13 @@ docker compose logs -f backend   # Follow backend startup
 docker compose down              # Stop and remove the containers
 ```
 
-The default vector store is **in memory** and is rebuilt on every backend
-startup; the model cache is separate from the index. No manual ingestion step
-is needed for the bundled catalog.
+Compose runs Qdrant at `http://qdrant:6333` on its internal network, without
+publishing its port on the host. Its storage is in the `qdrant-data` volume.
+The backend **deletes and rebuilds its text and image collections on every
+startup**, even though Qdrant's storage persists. Do not use those collections
+for data that must be retained or share them with another running backend.
+No manual ingestion step is needed for the bundled catalog. Outside Compose,
+the default vector store is in memory.
 
 ### Optional configuration
 
@@ -138,6 +152,7 @@ locally. Never commit credentials.
 | `HF_TOKEN` | Optional Hugging Face token for authenticated model downloads | Empty |
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
+| `REDIS_URL` | Redis connection URL for the backend | `redis://redis:6379/0` |
 | `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
 | `GRAFANA_ADMIN_USER` | Grafana administrator username | `admin` |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana administrator password | `admin` (local only) |
@@ -150,8 +165,12 @@ the browser only needs access to the frontend port. Streamlit also calls
 the browser-accessible API URL when using its docs link from another computer.
 
 Compose passes only the variables listed above into its services; other values
-in `.env.example`, including `QDRANT_URL`, are not automatically passed to the
-containers. The `.env` file is excluded from the Docker build context.
+in `.env.example` are not automatically passed to the containers. Compose
+sets `QDRANT_URL` to `http://qdrant:6333` regardless of the `.env` value. The
+`.env` file is excluded from the Docker build context.
+An empty `REDIS_URL` uses the Compose default. When running the backend outside
+Compose, configure `REDIS_URL` separately with a reachable Redis address; the
+Compose Redis service does not publish a host port.
 
 ## Run locally without Docker
 
