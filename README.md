@@ -7,7 +7,7 @@
 A multimodal search demo combining React and Streamlit storefronts, a FastAPI
 backend, and an agent that brings keyword, semantic, and visual retrieval together.
 
-[Get started](#quick-start-with-docker) · [Architecture](#architecture) ·
+[Get started](#quick-start-with-docker) · [Kubernetes](#local-kubernetes-with-kind) · [Architecture](#architecture) ·
 [Search guide](#using-the-app) · [API](#api-reference) · [Known limitations](#known-limitations)
 
 </div>
@@ -171,6 +171,133 @@ sets `QDRANT_URL` to `http://qdrant:6333` regardless of the `.env` value. The
 An empty `REDIS_URL` uses the Compose default. When running the backend outside
 Compose, configure `REDIS_URL` separately with a reachable Redis address; the
 Compose Redis service does not publish a host port.
+
+## Local Kubernetes with kind
+
+This local-development setup uses [kind](https://kind.sigs.k8s.io/) to run
+one Kubernetes control-plane node (the former "master") and ten worker nodes
+as Docker containers. The manifests deploy the backend, React, Streamlit,
+Redis, Qdrant, Prometheus, and Grafana in the `boot-search` namespace.
+
+**Prerequisites:** Docker Desktop running with Linux containers, `kind`,
+`kubectl`, sufficient disk space for the large backend image and model
+downloads, and enough Docker memory for eleven nodes plus the application.
+Ten workers are resource intensive; reduce the number of `worker` entries in
+`k8s/kind-cluster.yaml` if necessary. Running other clusters at the same time
+requires additional resources. All commands below run in PowerShell from the
+project root.
+
+1. Install kind and kubectl if needed. On Windows with WinGet:
+
+   ```powershell
+   winget install --id Kubernetes.kind --exact
+   winget install --id Kubernetes.kubectl --exact
+   ```
+
+   Open a new terminal if the installed commands are not found.
+
+2. Create the cluster and verify its nodes:
+
+   ```powershell
+   $KubeConfig = "$HOME\.kube\boots-k8s-config"
+   kind create cluster --name boots-k8s --config .\k8s\kind-cluster.yaml --kubeconfig $KubeConfig --wait 5m
+   kubectl --kubeconfig $KubeConfig get nodes
+   ```
+
+   This uses a separate kubeconfig so it does not change your current
+   Kubernetes context. The output should show one control-plane and ten
+   workers as `Ready`. If you open another terminal, set `$KubeConfig` there
+   too. `boots-k8s` must not already exist.
+
+3. Build the three local images, load them into the first worker, and label
+   that worker for the application pods:
+
+   ```powershell
+   docker build --target backend -t boots-k8s-backend:local .
+   docker build --target frontend -t boots-k8s-frontend:local .
+   docker build --target streamlit -t boots-k8s-streamlit:local .
+   kind load docker-image --name boots-k8s --nodes boots-k8s-worker boots-k8s-backend:local boots-k8s-frontend:local boots-k8s-streamlit:local
+   kubectl --kubeconfig $KubeConfig label node boots-k8s-worker boots-search.local/app-images=true
+   ```
+
+   The application images are loaded only onto this worker to avoid copying
+   the large backend image to all ten workers. The other workers can run Redis,
+   Qdrant, and monitoring pods. The local-image pods cannot move to another
+   worker unless that worker is also loaded with the images and labeled.
+
+4. Deploy and wait for the backend. The load-restrictor option lets Kustomize
+   read the existing monitoring configuration from `monitoring/`.
+
+   ```powershell
+   kubectl kustomize .\k8s --load-restrictor LoadRestrictionsNone | kubectl --kubeconfig $KubeConfig apply -f -
+   kubectl --kubeconfig $KubeConfig -n boot-search get pods -o wide
+   kubectl --kubeconfig $KubeConfig -n boot-search rollout status deployment/backend --timeout=40m
+   ```
+
+   Initial model downloads and indexing can take several minutes. Inspect
+   progress with `kubectl --kubeconfig $KubeConfig -n boot-search logs -f deployment/backend`.
+   Check all services with `kubectl --kubeconfig $KubeConfig -n boot-search get pods,svc,pvc`.
+
+5. Access services through local-only port forwarding. Run each command you
+   need in a separate PowerShell window; keep that window open:
+
+   ```powershell
+   $KubeConfig = "$HOME\.kube\boots-k8s-config"
+   kubectl --kubeconfig $KubeConfig -n boot-search port-forward svc/frontend 8502:8502
+   kubectl --kubeconfig $KubeConfig -n boot-search port-forward svc/streamlit 8501:8501
+   kubectl --kubeconfig $KubeConfig -n boot-search port-forward svc/backend 8000:8000
+   kubectl --kubeconfig $KubeConfig -n boot-search port-forward svc/prometheus 9090:9090
+   kubectl --kubeconfig $KubeConfig -n boot-search port-forward svc/grafana 3000:3000
+   ```
+
+   Open React at `http://localhost:8502`, Streamlit at
+   `http://localhost:8501`, Prometheus at `http://localhost:9090`, and Grafana
+   at `http://localhost:3000`. Grafana's local default login is `admin` /
+   `admin`; change it when prompted. Forward the backend port as well to use
+   Streamlit's browser-visible API docs link. Compose or another process may
+   already occupy these ports; stop that port forward or use a different local
+   port.
+
+The backend runs as a single replica because it **deletes and rebuilds its
+Qdrant collections on startup**. Do not share those collections with another
+backend or scale this deployment until indexing is redesigned. Model cache,
+Qdrant, Prometheus, and Grafana use persistent volume claims; Redis is
+ephemeral. These local volumes survive pod restarts but are deleted with the
+kind cluster. This is not a production or highly available deployment.
+
+The default deployment uses the rule-based LLM fallback. To supply optional
+`HF_TOKEN` or `ANTHROPIC_API_KEY`, create a Kubernetes Secret named
+`backend-secrets` in `boot-search` with those key names; never commit secrets.
+The Compose `.env` is not automatically imported.
+
+### Check the kind cluster
+
+Docker Desktop must be running. To check the node containers:
+
+```powershell
+docker ps -a --filter "label=io.x-k8s.kind.cluster=boots-k8s" --format "table {{.Names}}\t{{.Status}}"
+```
+
+Do not use the previously documented `docker stop` and `docker start`
+commands to restart the nodes. Docker can reassign their IP addresses,
+leaving Kubernetes components pointing at the old control-plane address.
+There is currently no verified stop-and-restart procedure in this setup.
+
+To check Kubernetes nodes and pods:
+
+```powershell
+$KubeConfig = "$HOME\.kube\boots-k8s-config"
+kubectl --kubeconfig $KubeConfig get nodes
+kubectl --kubeconfig $KubeConfig -n boot-search get pods
+```
+
+Stop an individual port forward with Ctrl+C. If the node-container list is
+empty, the cluster has not been created or has been deleted; follow step 2
+to create it.
+
+To delete **only this cluster** and its local data when finished, run
+`kind delete cluster --name boots-k8s`. This does not delete the Compose
+volumes or other kind clusters.
 
 ## Run locally without Docker
 
