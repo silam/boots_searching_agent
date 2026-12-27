@@ -153,6 +153,8 @@ locally. Never commit credentials.
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
 | `REDIS_URL` | Redis connection URL for the backend | `redis://redis:6379/0` |
+| `AWS_SECRETS_MANAGER_SECRET_ID` | Backend secret name or ARN; enables AWS Secrets Manager | Empty (disabled) |
+| `AWS_REGION` | AWS Region containing the backend secret | Empty |
 | `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
 | `GRAFANA_ADMIN_USER` | Grafana administrator username | `admin` |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana administrator password | `admin` (local only) |
@@ -171,6 +173,10 @@ sets `QDRANT_URL` to `http://qdrant:6333` regardless of the `.env` value. The
 An empty `REDIS_URL` uses the Compose default. When running the backend outside
 Compose, configure `REDIS_URL` separately with a reachable Redis address; the
 Compose Redis service does not publish a host port.
+
+For EC2 production, the backend can retrieve its credentials from AWS Secrets
+Manager instead of `.env`. See [AWS Secrets Manager setup](DEPLOY.md#backend-secrets-with-aws-secrets-manager).
+This applies to the backend only; Grafana credentials are configured separately.
 
 ## Local Kubernetes with kind
 

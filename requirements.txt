@@ -10,6 +10,7 @@ pillow==12.3.0 # Required for image processing operations
 langgraph==1.2.14 # Required for LangGraph interactions
 anthropic==1.13.0 # Required for Anthropic API interactions
 redis==8.1.0 # Required for Redis interactions
+boto3==1.45.8 # AWS Secrets Manager integration
 prometheus-client==0.26.0 # Required for Prometheus metrics collection
 sqlalchemy==2.1.4 # Required for database interactions
 requests==2.34.2 # Required for making HTTP requests
