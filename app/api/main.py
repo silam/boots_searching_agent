@@ -1,5 +1,6 @@
 import base64
 import binascii
+import contextvars
 import hashlib
 import io
 import time
@@ -9,8 +10,11 @@ from contextlib import asynccontextmanager
 from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
-from app import __version__
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from app import __version__, cache
 from app.agent.llm import LLMClient
+from app.agent.prompts import PROMPT_VERSION
 from app.api.schemas import ResultItem, SearchRequest, SearchResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
@@ -23,11 +27,14 @@ from app.retrieval.search_engine import SearchEngine
 from urllib.parse import quote
 from app.guardrails.input_guard import load_image
 from app.api import metrics as m
+from app.cache.cache import build_cache, make_key
 
 settings = get_settings()
 
 class AppState:
     agent: BootSearchAgent
+    cache = None
+
 
 state = AppState()
 
@@ -38,18 +45,44 @@ state = AppState()
 async def lifespan(app: FastAPI):
     engine = get_engine()
     state.agent = BootSearchAgent(engine, LLMClient(settings), settings)
+    state.cache = build_cache(settings.redis_url)
+
     yield
 
 app = FastAPI(title="Boot Searching Agent", version=__version__, lifespan=lifespan,
               description="Agentic multimodal boot search")
 
-   
+
 # ------------------------------------------------------------------ CORS middleware
 # Configures Cross-Origin Resource Sharing (CORS) to allow requests from specified origins.
 # This allows the frontend to make requests to the API from different origins.
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
                    allow_methods=["*"], allow_headers=["*"])
 
+# Context variable for storing the request ID for each incoming HTTP request.
+request_id_var = contextvars.ContextVar("request_id")
+# ------------------------------------------------------------------ middleware
+# Observes and records HTTP request metrics, including request ID, response time, and status code.
+# This middleware captures the start time of the request, generates a unique request ID if not provided,
+# and records the response status and latency. It also sets the appropriate headers in the response.
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    request_id_var.set(rid)
+    t0 = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else "unmatched"     # route template -> low-cardinality labels
+        elapsed = time.perf_counter() - t0
+        m.HTTP_REQUESTS.labels(request.method, path, str(status)).inc()
+        m.HTTP_LATENCY.labels(request.method, path).observe(elapsed)
+    response.headers["x-request-id"] = rid
+    response.headers["x-response-time-ms"] = f"{elapsed * 1000:.1f}"
+    return response
 
 app.router.lifespan_context = lifespan
 
@@ -62,6 +95,19 @@ app.mount("/images", StaticFiles(directory=settings.raw_dir / "images"), name="i
 # The router is used to define and group related API endpoints, which are then included in the main FastAPI app.
 
 router = APIRouter()
+
+
+
+# ------------------------------------------------------------------ metrics
+# Exposes Prometheus metrics for monitoring and observability.
+# This endpoint returns the current state of all Prometheus metrics, which can be scraped by a Prometheus server.
+# This endpoint is typically used by monitoring systems to collect metrics data.
+# Returns the metrics in the Prometheus exposition format.
+@router.get("/metrics", tags=["ops"])
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
 
 # ------------------------------------------------------------------ health
 @router.get("/health", tags=["ops"])
@@ -101,6 +147,7 @@ def ready():
         "images": engine.store.count(engine.store.image_collection),
         "embedders": {"text": engine.text_embedder.name, "image": engine.image_embedder.name},
         "tools": engine.available_tools(),
+        "cache": state.cache.backend,
         "llm": state.agent.llm.model if state.agent.llm.available else "disabled (rule-based fallback)"
         
     }
@@ -125,6 +172,8 @@ def search(req: SearchRequest, request: Request):
     # Preprocess the incoming request to extract valid images.
     # Extract valid images from the request, ignoring empty strings and the placeholder "string".
     t0 = time.perf_counter()
+    rid = request_id_var.get()
+
     # Swagger UI pre-fills string fields with the literal "string"; treat it and blanks as "no image".
     # Filter out empty or placeholder images from the request.
     # Collect all images from the request, excluding empty strings and the placeholder "string".
@@ -159,12 +208,31 @@ def search(req: SearchRequest, request: Request):
     if req.mode == "image" and not images:
         raise HTTPException(422, "At least one image must be provided for image mode")
 
-    # print(f"Images: {images}")
-    # print(f"Query: {req.query}")
-    # print(f"Mode: {req.mode}")
-    # print(f"Filters: {req.filters}")
-    # print(f"Top K: {req.top_k}")
-    # print(f"Variant: A")
+    # ----------------- Cache lookup
+    key = make_key({
+        "query": req.query,
+        "images": image_hashes,
+        "mode": req.mode,
+        "filters": req.filters.model_dump(exclude_none=True),
+        "top_k": req.top_k,
+        "variant": "A",
+        "pv": PROMPT_VERSION,
+        "n": len(state.agent.engine.catalog)
+    })
+
+    if req.use_cache and (cached := state.cache.get(key)):
+        m.CACHE_HITS.inc()
+        cached = dict(cached)
+        cached.update(request_id=rid, 
+                      cache_hit=True, 
+                      latency_ms=round((time.perf_counter() - t0) * 1000, 2))
+
+        return cached
+
+    
+    m.CACHE_MISSES.inc()
+
+
     
     # ---------------- run the agent
     try:
@@ -192,7 +260,14 @@ def search(req: SearchRequest, request: Request):
     if out.get("grounded") is False:
         m.GROUNDING_FAILURES.inc()
 
+    m.SEARCHES.labels(req.mode, out.get("understood_by", "blocked")).inc()
 
+    if usage:
+        m.LLM_TOKENS.labels("input").inc(usage.input_tokens)
+        m.LLM_TOKENS.labels("output").inc(usage.output_tokens)
+        m.LLM_COST.inc(usage.cost_usd)
+        for err in usage.errors:
+            m.LLM_ERRORS.labels(err).inc()
 
 
 
@@ -218,25 +293,13 @@ def search(req: SearchRequest, request: Request):
         trace=out.get("trace", []),
     ).model_dump(mode="json")
 
+
+    if req.use_cache and not out.get("blocked"):
+        state.cache.set(key, body, settings.cache_ttl_s)
+
     return body
 
-    # catalog = state.agent.engine.catalog
-    # results = []
-    # for r in out.get("results") or []:
-    #     boot = catalog[r.boot_id]
-    #     gallery = [f"/images/{im.path.removeprefix('images/')}" for im in boot.images]
-    #     matched = f"/images/{r.matched_image.removeprefix('images/')}" if r.matched_image else None
-    #     results.append(ResultItem(
-    #         boot=boot, score=r.score, sources=r.sources, evidence=r.evidence,
-    #         image_url=matched or (gallery[0] if gallery else None),
-    #         matched_view=r.matched_view, image_urls=gallery))
-
-    # return SearchResponse(
-    #     request_id=uuid.uuid4().hex, answer=out.get("answer", ""), results=results,
-    #     filters_applied=req.filters.model_dump(exclude_none=True),
-    #     tools_used=list((out.get("retriever_counts") or {}).keys()),
-    #     understood_by="rules", variant="A", latency_ms=(time.perf_counter() - t0) * 1000)
-
+   
 
 app.include_router(router)
 app.include_router(router, prefix="/api", include_in_schema=False)

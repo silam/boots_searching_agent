@@ -35,8 +35,111 @@ The branch should be `main`, and tracked files should not have local
 modifications. Update the path in the workflow below if your checkout is
 elsewhere.
 
-Keep your production `.env` file on EC2; **do not commit it**. Compose reads it
-automatically when run from the project directory.
+Keep only non-secret configuration in the production `.env` file on EC2;
+**do not commit it**. Compose reads it automatically when run from the
+project directory. Configure backend credentials using
+[AWS Secrets Manager](#backend-secrets-with-aws-secrets-manager).
+
+## Backend secrets with AWS Secrets Manager
+
+The EC2 Compose backend can fetch one JSON secret at startup using the EC2
+instance role; AWS access keys are not needed in `.env`, the image, or
+GitHub Actions. This integration is opt-in. Grafana's administrator
+credentials and the GitHub Actions SSH secrets are **not** managed by this
+integration; configure those separately. Grafana's `admin` default must not
+be used in production.
+
+1. In AWS Secrets Manager, in the intended AWS Region, choose **Store a new
+   secret** and **Other type of secret**. Add the keys you actually need,
+   using these exact uppercase names:
+
+   | Key | Purpose |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | Anthropic API credential |
+   | `HF_TOKEN` | Hugging Face model-download token |
+   | `QDRANT_API_KEY` | API key for an authenticated Qdrant server |
+   | `REDIS_URL` | Redis URL, if it contains credentials |
+   | `DATABASE_URL` | Database URL, if it contains credentials |
+   | `SECRET_KEY` | Application secret key, if used |
+
+   Omit unused keys; at least one key is required. Each supplied value must
+   be a non-empty string. Use the Secrets Manager console to enter values;
+   do not put real values in source control, terminal history, or logs. Name
+   the secret, for example, `boots-search/production/backend`. Record its
+   **full ARN** and Region for the following steps.
+
+   The bundled Compose Qdrant server does not require an API key and Compose
+   hardcodes its URL to `http://qdrant:6333`; adding `QDRANT_API_KEY` alone
+   does not connect to Qdrant Cloud. Likewise, storing `REDIS_URL` does not
+   configure authentication on the bundled Redis container.
+
+2. Create or update an **EC2 instance role**, and attach it to the EC2
+   instance as an instance profile. Give the role permission to read only
+   the intended secret, replacing the placeholder with its full ARN:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "secretsmanager:GetSecretValue",
+         "Resource": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:FULL_SECRET_NAME"
+       }
+     ]
+   }
+   ```
+
+   The full ARN includes the Secrets Manager-generated suffix. If the secret
+   uses a customer-managed KMS key, grant this role `kms:Decrypt` for that
+   key too, and ensure the key policy permits it. Cross-account secrets
+   also require an appropriate resource policy.
+
+3. Ensure the instance can reach Secrets Manager in that Region, through
+   outbound HTTPS or a Secrets Manager VPC endpoint. Enable IMDS and require
+   IMDSv2. For Docker bridge networking, set the EC2 metadata response hop
+   limit to **2** if needed so the backend container can obtain instance-role
+   credentials. These are EC2 instance metadata settings, not application
+   environment variables. Access to IMDS can make the instance role available
+   to other containers on the host; run only trusted containers and restrict
+   metadata access and the role's permissions as appropriate.
+
+4. On EC2, set only the non-secret identifier and Region in the project-root
+   `.env` file:
+
+   ```dotenv
+   AWS_SECRETS_MANAGER_SECRET_ID=boots-search/production/backend
+   AWS_REGION=us-east-1
+   ```
+
+   Replace both values for your setup. Remove backend credential values such
+   as `ANTHROPIC_API_KEY` and `HF_TOKEN` from the production `.env` and
+   shell environment after transferring them to Secrets Manager. Keep local
+   development environment variables if needed. Do not copy AWS access keys
+   into the container.
+
+5. Deploy the updated code and rebuild the backend on EC2:
+
+   ```bash
+   docker compose up -d --build --wait --wait-timeout 900
+   curl --fail --silent --show-error http://localhost:8000/ready
+   ```
+
+   `docker compose logs backend` reports startup errors. Never print the
+   secret's value while troubleshooting. If access, network, JSON format, or
+   Region configuration is wrong, the backend fails startup rather than
+   falling back silently. If `AWS_SECRETS_MANAGER_SECRET_ID` is unset or
+   empty, AWS retrieval is disabled and the existing environment-based
+   behavior remains; ensure it is set in production.
+
+When enabled, keys present in Secrets Manager override the corresponding
+environment values. Omitted keys retain their existing environment/default
+values. `HF_TOKEN` is placed in the backend process environment for the
+Hugging Face libraries. Secrets are cached in process memory until the backend
+restarts. After rotating a value, restart or redeploy the backend to load it;
+this application's startup also rebuilds the Qdrant collections. Protect
+Docker, host and process access accordingly. The setup has not been validated
+against your AWS account; Secrets Manager and KMS usage may incur charges.
 
 ## 2. Create a deployment SSH key
 
@@ -235,6 +338,7 @@ docker compose logs --tail=100 backend
 ```
 
 **Important:** this rebuilds containers on the running instance, so expect a
-short interruption. The current vector store is in memory and is rebuilt on
-backend startup. Add a separate test job before `deploy` if you want deployment
-gated on automated tests.
+short interruption. Compose stores Qdrant data in a named volume, but the
+backend deletes and rebuilds its text and image collections on startup. Add a
+separate test job before `deploy` if you want deployment gated on automated
+tests.
