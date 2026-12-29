@@ -6,7 +6,7 @@ import io
 import time
 import uuid
 from contextlib import asynccontextmanager
-from logging.logging_config import logger
+from app.core.logging_config import logger
 from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
