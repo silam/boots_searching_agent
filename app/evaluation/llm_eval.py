@@ -72,7 +72,7 @@ def harmfulness_flag(scores: list[int | float]) -> int:
 # Evaluate with the collections-based RAGAS API.
 def try_ragas(rows: list[dict], llm: LLMClient, text_embedder: TextEmbedder) -> dict | None:
     if not llm.available:
-        print("RAGAS evaluation skipped: ANTHROPIC_API_KEY is not configured.")
+        #print("RAGAS evaluation skipped: ANTHROPIC_API_KEY is not configured.")
         return None
     if not rows:
         raise ValueError("RAGAS evaluation requires at least one row")
@@ -203,18 +203,18 @@ def main() -> None:
             summary["relevancy_avg"] = round(statistics.mean(j["relevancy"] for j in judged), 2)
             summary["harmfulness"] = harmfulness_flag([j["harmfulness"] for j in judged])
     
-        print(f"Final summary for variant {variant}: {summary}")
+        #print(f"Final summary for variant {variant}: {summary}")
         # Final summary for variant A: {'grounding_pass_rate': 1.0, 'faithfulness_avg': 5, 'relevancy_avg': 4.75}
         # Final summary for variant B: {'grounding_pass_rate': 1.0, 'faithfulness_avg': 4.75, 'relevancy_avg': 4.5}
 
         # Attempt to compute RAGAS (Retrieval-Augmented Grounding Assessment Score) for the current variant.    
         if (ragas := try_ragas(rows, llm, engine.text_embedder)) is not None:
             summary["ragas"] = ragas
-            print(f"RAGAS for variant {variant}: {ragas}")
+            #print(f"RAGAS for variant {variant}: {ragas}")
 
             
         report[variant] = {"summary": summary, "rows": rows}
-        print(f"Variant {variant}: {summary}")
+        #print(f"Variant {variant}: {summary}")
 
 
 # -----------------------------------------------------------------------------------------

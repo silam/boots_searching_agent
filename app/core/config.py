@@ -102,15 +102,15 @@ def get_settings() -> Settings:
     # Determine the environment and load settings accordingly.
     
     environment = os.environ.get("ENVIRONMENT", "").strip().lower()
-    print(f"############### Environment: {environment}")
+    #print(f"############### Environment: {environment}")
     secret_id = os.environ.get("AWS_SECRETS_MANAGER_SECRET_ID", "").strip()
-    print(f"############### AWS Secrets Manager Secret ID: {secret_id}")
+    #print(f"############### AWS Secrets Manager Secret ID: {secret_id}")
     
     if environment not in ("", "local", "production"):
         raise ValueError("ENVIRONMENT must be local or production")
 
     use_aws = environment == "production" or (not environment and bool(secret_id))
-    print(f"################# Use AWS: {use_aws}")
+    #print(f"################# Use AWS: {use_aws}")
     if not use_aws:
         local_values = dotenv_values(_ENV_FILE)
         hf_token = local_values.get("HF_TOKEN")
@@ -127,7 +127,7 @@ def get_settings() -> Settings:
             and key.lower() not in environment_keys
         })
 
-        print(f"############## Loaded local settings: {settings}")
+        #print(f"############## Loaded local settings: {settings}")
 
         return Settings(**{
             key.lower(): value
@@ -148,7 +148,7 @@ def get_settings() -> Settings:
         os.environ["HF_TOKEN"] = values["HF_TOKEN"]
 
 
-    print(f"############## Loaded AWS secrets: {values}")
+    #print(f"############## Loaded AWS secrets: {values}")
     return Settings(**{
         field: values[key] for key, field in _SECRET_FIELDS.items() if key in values
     })

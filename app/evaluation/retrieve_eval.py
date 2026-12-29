@@ -155,7 +155,7 @@ def evaluate(systems: list[str] | None = None,
 
             # print(f"Running system '{name}' for query: {q['query']}" )
             ranked = run_system(name, q["query"])
-            print(f"Ranked results for query '{q['query']}': {ranked}")
+            #print(f"Ranked results for query '{q['query']}': {ranked}")
             latencies.append((time.perf_counter() - t0) * 1000)
             scores["P@5"].append(precision_at(ranked, rel, 5))
             scores["R@10"].append(recall_at(ranked, rel, 10))
@@ -184,7 +184,7 @@ if __name__ == "__main__":
     rep = evaluate()
     out = get_settings().data_dir / "eval" / "report.json"
     out.write_text(json.dumps(rep, indent=2))
-    print(to_markdown(rep))
-    print(f"\nPer-query nDCG@10 and full report: {out}")
+    #print(to_markdown(rep))
+    #print(f"\nPer-query nDCG@10 and full report: {out}")
         
     
