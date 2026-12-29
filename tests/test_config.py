@@ -18,12 +18,69 @@ class SettingsPathsTest(unittest.TestCase):
 
 
 @pytest.fixture(autouse=True)
-def clear_secret_cache(monkeypatch):
+def clear_secret_cache(monkeypatch, tmp_path):
     _load_aws_secrets.cache_clear()
+    monkeypatch.setattr("app.core.config._ENV_FILE", tmp_path / ".env")
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.delenv("AWS_SECRETS_MANAGER_SECRET_ID", raising=False)
     monkeypatch.delenv("AWS_REGION", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
     yield
     _load_aws_secrets.cache_clear()
+
+
+def test_local_settings_load_dotenv_without_overriding_environment(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text(
+        "ANTHROPIC_API_KEY=dotenv-key\nHF_TOKEN=dotenv-token\nLLM_MODEL=dotenv-model\n"
+        "AWS_SECRETS_MANAGER_SECRET_ID=ignored-local-id\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ENVIRONMENT", "local")
+    monkeypatch.setenv("AWS_SECRETS_MANAGER_SECRET_ID", "ignored-environment-id")
+    monkeypatch.setenv("LLM_MODEL", "environment-model")
+    with patch("boto3.client") as client:
+        settings = get_settings()
+        get_settings()
+
+    assert settings.anthropic_api_key == "dotenv-key"
+    assert settings.llm_model == "environment-model"
+    assert os.environ["HF_TOKEN"] == "dotenv-token"
+    client.assert_not_called()
+
+
+def test_production_requires_secret_id_and_ignores_dotenv(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text(
+        "AWS_SECRETS_MANAGER_SECRET_ID=dotenv-id\nANTHROPIC_API_KEY=dotenv-key\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("AWS_REGION", "us-east-1")
+
+    with pytest.raises(ValueError, match="AWS_SECRETS_MANAGER_SECRET_ID"):
+        get_settings()
+
+
+def test_production_ignores_local_dotenv(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text("QDRANT_API_KEY=dotenv-key\n", encoding="utf-8")
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("AWS_SECRETS_MANAGER_SECRET_ID", "boots/backend")
+    monkeypatch.setenv("AWS_REGION", "us-east-1")
+    monkeypatch.delenv("QDRANT_API_KEY", raising=False)
+    with patch("boto3.client") as client:
+        client.return_value.get_secret_value.return_value = {
+            "SecretString": '{"ANTHROPIC_API_KEY":"remote-key"}'
+        }
+        settings = get_settings()
+
+    assert settings.anthropic_api_key == "remote-key"
+    assert settings.qdrant_api_key is None
+
+
+def test_unknown_environment_fails_explicitly(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "prodution")
+    with pytest.raises(ValueError, match="ENVIRONMENT"):
+        get_settings()
 
 
 def test_local_settings_do_not_call_secrets_manager(monkeypatch):

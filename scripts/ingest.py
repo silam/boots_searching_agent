@@ -1,10 +1,6 @@
 import argparse
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-
 # Add the parent directory to the system path to allow imports from the app package
 # This allows importing modules from the app package located in the parent directory.
 # This is necessary for the import of the transform function from the app.ingestion.pipeline module to work correctly.

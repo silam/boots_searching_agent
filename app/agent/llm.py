@@ -40,6 +40,8 @@ class LLMClient:
         usage.output_tokens += resp.usage.output_tokens
         usage.cost_usd += (resp.usage.input_tokens * self.settings.llm_input_cost_per_mtok
                            + resp.usage.output_tokens * self.settings.llm_output_cost_per_mtok) / 1e6
+        
+        print(f"####### LLM usage response: {usage}")
         return "".join(block.text for block in resp.content if block.type == "text")
 
     # Completes the user input and attempts to parse the response as JSON. 

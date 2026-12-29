@@ -108,6 +108,7 @@ be used in production.
    `.env` file:
 
    ```dotenv
+   ENVIRONMENT=production
    AWS_SECRETS_MANAGER_SECRET_ID=boots-search/production/backend
    AWS_REGION=us-east-1
    ```
@@ -128,9 +129,9 @@ be used in production.
    `docker compose logs backend` reports startup errors. Never print the
    secret's value while troubleshooting. If access, network, JSON format, or
    Region configuration is wrong, the backend fails startup rather than
-   falling back silently. If `AWS_SECRETS_MANAGER_SECRET_ID` is unset or
-   empty, AWS retrieval is disabled and the existing environment-based
-   behavior remains; ensure it is set in production.
+   falling back silently. With `ENVIRONMENT=production`, a missing secret ID
+   or Region also fails startup. For a direct non-Compose production run,
+   export all three settings in the process environment.
 
 When enabled, keys present in Secrets Manager override the corresponding
 environment values. Omitted keys retain their existing environment/default
