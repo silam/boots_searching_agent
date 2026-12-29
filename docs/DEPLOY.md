@@ -119,9 +119,14 @@ be used in production.
    development environment variables if needed. Do not copy AWS access keys
    into the container.
 
-5. Deploy the updated code and rebuild the backend on EC2:
+5. Deploy the updated code and rebuild the backend on EC2. The
+   `compose.aws.yaml` override sends backend logs to CloudWatch; it requires
+   an existing `/aws/fastapi/ai-backend` log group in `us-east-1`, and an
+   instance role allowing `logs:CreateLogStream` and `logs:PutLogEvents`.
+   Local runs omit the override.
 
    ```bash
+   export COMPOSE_FILE=compose.yaml:compose.aws.yaml
    docker compose up -d --build --wait --wait-timeout 900
    curl --fail --silent --show-error http://localhost:8000/ready
    ```
@@ -293,6 +298,9 @@ jobs:
           git merge-base --is-ancestor "$deploy_sha" refs/remotes/origin/main
           git merge-base --is-ancestor HEAD "$deploy_sha"
           git merge --ff-only "$deploy_sha"
+
+          # Add the EC2-only CloudWatch logging override.
+          export COMPOSE_FILE=compose.yaml:compose.aws.yaml
 
           docker compose up -d --build --wait --wait-timeout 900
           docker compose ps

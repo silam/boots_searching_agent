@@ -72,6 +72,9 @@ jobs:
           git merge-base --is-ancestor HEAD "$deploy_sha"
           git merge --ff-only "$deploy_sha"
 
+          # Add the EC2-only CloudWatch logging override.
+          export COMPOSE_FILE=compose.yaml:compose.aws.yaml
+
           docker compose up -d --build --wait --wait-timeout 900
           docker compose ps
 

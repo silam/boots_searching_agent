@@ -1,0 +1,11 @@
+# EC2 only: send backend logs to CloudWatch. The Docker daemon needs AWS
+# credentials (the instance role) and the log group must already exist.
+services:
+  backend:
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: /aws/fastapi/ai-backend
+        awslogs-create-group: "false"
+        awslogs-stream: fastapi-container
