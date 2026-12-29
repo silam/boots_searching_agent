@@ -209,6 +209,7 @@ class BootSearchAgent:
             answer = self.llm.complete(ANSWER_SYSTEM.get(variant, ANSWER_SYSTEM["A"]), 
                                        user_msg, 
                                        usage)
+            print(f"################## LLM usage after completion: {usage}")
         
         source = "llm" if answer else "template"
         if not answer:

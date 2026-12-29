@@ -148,12 +148,13 @@ locally. Never commit credentials.
 
 | Variable | Purpose | Default |
 |---|---|---|
+| `ENVIRONMENT` | `local` uses local settings; `production` requires Secrets Manager | See below |
 | `EMBEDDING_BACKEND` | Embedding implementation | `clip` |
 | `HF_TOKEN` | Optional Hugging Face token for authenticated model downloads | Empty |
 | `ANTHROPIC_API_KEY` | Enables Anthropic query understanding and answer generation | Empty |
 | `LLM_MODEL` | Anthropic model name | `claude-haiku-5-5` |
 | `REDIS_URL` | Redis connection URL for the backend | `redis://redis:6379/0` |
-| `AWS_SECRETS_MANAGER_SECRET_ID` | Backend secret name or ARN; enables AWS Secrets Manager | Empty (disabled) |
+| `AWS_SECRETS_MANAGER_SECRET_ID` | Backend secret name or ARN; required in production | Empty |
 | `AWS_REGION` | AWS Region containing the backend secret | Empty |
 | `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
 | `GRAFANA_ADMIN_USER` | Grafana administrator username | `admin` |
@@ -174,8 +175,20 @@ An empty `REDIS_URL` uses the Compose default. When running the backend outside
 Compose, configure `REDIS_URL` separately with a reachable Redis address; the
 Compose Redis service does not publish a host port.
 
-For EC2 production, the backend can retrieve its credentials from AWS Secrets
-Manager instead of `.env`. See [AWS Secrets Manager setup](DEPLOY.md#backend-secrets-with-aws-secrets-manager).
+For local runs, set `ENVIRONMENT=local` and keep local credentials in the
+untracked project `.env`. Environment variables set in the process take
+precedence. Compose reads `.env` itself and passes the listed variables to
+the backend; direct Python runs load backend settings and `HF_TOKEN` from the
+project-root `.env`.
+
+For EC2 Compose, set `ENVIRONMENT=production`, `AWS_REGION`, and
+`AWS_SECRETS_MANAGER_SECRET_ID` as non-secret configuration. The backend
+does not read `.env` itself in production and fails startup if the secret
+ID, Region, or secret retrieval is unavailable. Existing deployments with
+no `ENVIRONMENT` set and a secret ID in the process environment continue
+using Secrets Manager; without either, local behavior is used. Secrets present
+in AWS override environment values; omitted keys retain environment/default
+values. See [AWS Secrets Manager setup](docs/AWSSecretmanagerDoc.md).
 This applies to the backend only; Grafana credentials are configured separately.
 
 ## Local Kubernetes with kind
@@ -346,10 +359,10 @@ python -m streamlit run ui\streamlit_app.py --server.port 8501
 Open [localhost:8501](http://localhost:8501) for Streamlit. Both local UIs
 default to the API at `http://localhost:8000`.
 
-For local API or UI processes, set optional environment variables in the
-terminal **before** starting the process. The API does not automatically load
-the project `.env` file. The standalone ingestion script does load it, but a
-separate ingestion run is not needed for the default in-memory backend.
+For local API and ingestion runs, the backend reads supported settings and
+`HF_TOKEN` from the project-root `.env`; existing process environment
+variables take precedence. UI processes use their own environment variables.
+A separate ingestion run is not needed for the default in-memory backend.
 
 ## Using the app
 
@@ -517,3 +530,22 @@ ui/             React frontend, components, and Streamlit app
 Dockerfile      Backend and frontend image targets
 compose.yaml    Backend and two frontend services
 ```
+
+
+### To cleanup space if not enough space
+
+docker system df -v
+
+
+- Clean up Docker build cache
+docker buildx prune -a -f
+
+docker compose down
+
+
+- Remove unused Docker resources:
+docker system prune -a -f
+
+
+- Check available space again:
+docker system df

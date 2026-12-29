@@ -5,9 +5,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dotenv import load_dotenv
-
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -19,16 +16,12 @@ class IngestEnvironmentTest(unittest.TestCase):
 
             for existing, expected in ((None, "test-token"), ("existing-token", "existing-token")):
                 with self.subTest(existing=existing), patch.dict(os.environ):
+                    os.environ["ENVIRONMENT"] = "local"
                     os.environ.pop("HF_TOKEN", None)
                     if existing is not None:
                         os.environ["HF_TOKEN"] = existing
 
-                    def load_test_env(path):
-                        self.assertEqual(path, ROOT / ".env")
-                        return load_dotenv(env_file)
-
-                    with patch("dotenv.load_dotenv", side_effect=load_test_env) as loader:
-                        runpy.run_path(str(ROOT / "scripts" / "ingest.py"))
-
-                    loader.assert_called_once()
+                    with patch("app.core.config._ENV_FILE", env_file):
+                        script = runpy.run_path(str(ROOT / "scripts" / "ingest.py"))
+                        script["get_settings"]()
                     self.assertEqual(os.environ.get("HF_TOKEN"), expected)

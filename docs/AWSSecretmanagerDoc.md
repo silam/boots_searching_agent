@@ -73,6 +73,7 @@ trusted containers and restrict metadata access and role permissions.
 On EC2, add these **non-secret** settings to the project-root `.env` file:
 
 ```dotenv
+ENVIRONMENT=production
 AWS_SECRETS_MANAGER_SECRET_ID=boots-search/production/backend
 AWS_REGION=us-east-1
 ```
@@ -82,9 +83,15 @@ credential values such as `ANTHROPIC_API_KEY` and `HF_TOKEN` from the
 production `.env` and shell environment after transferring them. Do not put
 AWS access keys in the container.
 
+Compose passes these settings to the backend. In production the backend
+does not read `.env` itself, and fails startup if the secret ID or Region is
+missing. For a direct non-Compose production run, export all three variables
+in the process environment. In local mode, backend settings and `HF_TOKEN`
+come from the project-root `.env`, with process environment values taking
+precedence.
+
 The backend uses keys present in Secrets Manager in preference to environment
-values. Omitted keys retain existing environment or default values. If the
-secret ID is empty, retrieval is disabled; ensure it is set in production.
+values. Omitted keys retain existing environment or default values.
 `HF_TOKEN` is placed in the backend process environment for Hugging Face.
 
 ## 5. Deploy and verify

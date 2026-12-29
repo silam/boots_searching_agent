@@ -4,8 +4,11 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
+from dotenv import dotenv_values
 from pydantic_settings import BaseSettings
 
+
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 _SECRET_FIELDS = {
     "ANTHROPIC_API_KEY": "anthropic_api_key",
@@ -95,10 +98,47 @@ class Settings(BaseSettings):
 
  
 
-def get_settings() -> Settings: 
+def get_settings() -> Settings:
+    # Determine the environment and load settings accordingly.
+    
+    environment = os.environ.get("ENVIRONMENT", "").strip().lower()
+    print(f"############### Environment: {environment}")
     secret_id = os.environ.get("AWS_SECRETS_MANAGER_SECRET_ID", "").strip()
+    print(f"############### AWS Secrets Manager Secret ID: {secret_id}")
+    
+    if environment not in ("", "local", "production"):
+        raise ValueError("ENVIRONMENT must be local or production")
+
+    use_aws = environment == "production" or (not environment and bool(secret_id))
+    print(f"################# Use AWS: {use_aws}")
+    if not use_aws:
+        local_values = dotenv_values(_ENV_FILE)
+        hf_token = local_values.get("HF_TOKEN")
+        if "HF_TOKEN" not in os.environ and hf_token is not None:
+            os.environ["HF_TOKEN"] = hf_token
+        environment_keys = {key.lower() for key in os.environ}
+
+
+        settings =  Settings(**{
+            key.lower(): value
+            for key, value in local_values.items()
+            if value is not None
+            and key.lower() in Settings.model_fields
+            and key.lower() not in environment_keys
+        })
+
+        print(f"############## Loaded local settings: {settings}")
+
+        return Settings(**{
+            key.lower(): value
+            for key, value in local_values.items()
+            if value is not None
+            and key.lower() in Settings.model_fields
+            and key.lower() not in environment_keys
+        })
+
     if not secret_id:
-        return Settings()
+        raise ValueError("AWS_SECRETS_MANAGER_SECRET_ID is required in production")
 
     region = os.environ.get("AWS_REGION", "").strip()
     if not region:
@@ -106,6 +146,9 @@ def get_settings() -> Settings:
     values = _load_aws_secrets(secret_id, region)
     if "HF_TOKEN" in values:
         os.environ["HF_TOKEN"] = values["HF_TOKEN"]
+
+
+    print(f"############## Loaded AWS secrets: {values}")
     return Settings(**{
         field: values[key] for key, field in _SECRET_FIELDS.items() if key in values
     })
