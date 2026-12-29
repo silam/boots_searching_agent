@@ -6,7 +6,7 @@ import io
 import time
 import uuid
 from contextlib import asynccontextmanager
-
+from logging.logging_config import logger
 from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
@@ -84,6 +84,32 @@ async def observe(request: Request, call_next):
     response.headers["x-response-time-ms"] = f"{elapsed * 1000:.1f}"
     return response
 
+@app.middleware("http")
+# Logs incoming HTTP requests, including method, path, status, and duration in milliseconds.
+# This middleware captures the start time of the request, waits for the response, calculates the duration,
+# and logs the relevant information using the configured logger.
+async def log_requests(request: Request, call_next):
+    start = time.time()
+
+    try:
+        response = await call_next(request)
+
+        duration = round((time.time() - start) * 1000, 2)
+
+        logger.info(
+            "API request: method=%s path=%s status=%s duration_ms=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            duration
+        )
+
+        return response
+
+    except Exception:
+        logger.exception("API request failed")
+        raise
+
 app.router.lifespan_context = lifespan
 
 # ------------------------------------------------------------------ static files
@@ -112,6 +138,7 @@ def metrics():
 # ------------------------------------------------------------------ health
 @router.get("/health", tags=["ops"])
 def health():
+    logger.info("Health check called")
     return {"status": "ok", "version": __version__}
 
 
