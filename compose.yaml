@@ -28,7 +28,18 @@ services:
       timeout: 6s
       retries: 12
       start_period: 10m
-
+      
+    # Logging configuration for AWS CloudWatch
+    # Configure logging for AWS CloudWatch to capture container logs.
+    # The following logging configuration ensures that container logs are sent to AWS CloudWatch.
+    # End of logging configuration for AWS CloudWatch
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: /aws/fastapi/ai-backend
+        awslogs-create-group: "false"
+        awslogs-stream: fastapi-container
   redis:
     image: redis:7.4-alpine
     healthcheck:
