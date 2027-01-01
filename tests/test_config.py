@@ -75,6 +75,7 @@ def test_production_ignores_local_dotenv(monkeypatch, tmp_path):
 
     assert settings.anthropic_api_key == "remote-key"
     assert settings.qdrant_api_key is None
+    assert settings.image_storage == "s3"
 
 
 def test_unknown_environment_fails_explicitly(monkeypatch):

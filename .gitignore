@@ -48,3 +48,6 @@ dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Catalog images are stored in S3; local copies are not tracked.
+/data/raw/images/

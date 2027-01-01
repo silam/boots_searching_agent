@@ -4,6 +4,7 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from dotenv import dotenv_values
 from pydantic_settings import BaseSettings
 
@@ -84,6 +85,9 @@ class Settings(BaseSettings):
     image_collection: str = "boot_images"
     # ---- directories for raw and processed data
     data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
+    image_storage: Literal["local", "s3"] = "local"
+    s3_image_bucket: str = ""
+    aws_region: str = ""
 
     # ---- cache
     redis_url: str | None = None  # e.g. redis://redis:6379/0 ; None -> in-process TTL cache
@@ -149,6 +153,6 @@ def get_settings() -> Settings:
 
 
     #print(f"############## Loaded AWS secrets: {values}")
-    return Settings(**{
+    return Settings(image_storage="s3", **{
         field: values[key] for key, field in _SECRET_FIELDS.items() if key in values
     })

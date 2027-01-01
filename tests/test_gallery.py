@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -10,6 +12,16 @@ from app.core.models import ProductImage
 
 class GalleryTest(unittest.TestCase):
     def setUp(self):
+        image_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(image_dir.cleanup)
+        path = Path(image_dir.name) / "BOOT-001" / "side_left.png"
+        path.parent.mkdir()
+        path.write_bytes(b"test image")
+        static = next(route.app for route in app.routes if route.name == "images")
+        for attribute, value in (("directory", image_dir.name), ("config_checked", False)):
+            patcher = patch.object(static, attribute, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         catalog = {
             "BOOT-001": SimpleNamespace(images=[
                 ProductImage(view="side_left", path="images/BOOT-001/side_left.png"),

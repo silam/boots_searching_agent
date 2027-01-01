@@ -22,7 +22,7 @@ RUN apt-get update \
 COPY --from=backend-builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY app ./app
-COPY data/raw ./data/raw
+COPY data/raw/catalog.json ./data/raw/catalog.json
 EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 

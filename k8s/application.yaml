@@ -183,10 +183,17 @@ spec:
           volumeMounts:
             - name: model-cache
               mountPath: /root/.cache
+            - name: catalog-images
+              mountPath: /app/data/raw/images
+              readOnly: true
       volumes:
         - name: model-cache
           persistentVolumeClaim:
             claimName: model-cache
+        - name: catalog-images
+          hostPath:
+            path: /mnt/boots-catalog-images
+            type: Directory
 ---
 apiVersion: v1
 kind: Service

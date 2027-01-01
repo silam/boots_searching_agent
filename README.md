@@ -91,7 +91,10 @@ access for the initial image build and model downloads, and free ports `8000`,
 `8501`, `8502`, `9090`, and `3000`. The embedding dependencies and models are
 large.
 
-1. Start Docker Desktop.
+1. Put the catalog photos under `data/raw/images`. They are no longer tracked
+   in Git or included in the Docker image. See
+   [image storage setup](docs/DEPLOY.md#catalog-images-in-s3) to upload them
+   to S3 or download a local copy. Start Docker Desktop.
 2. From the project root, run:
 
    ```powershell
@@ -156,6 +159,7 @@ locally. Never commit credentials.
 | `REDIS_URL` | Redis connection URL for the backend | `redis://redis:6379/0` |
 | `AWS_SECRETS_MANAGER_SECRET_ID` | Backend secret name or ARN; required in production | Empty |
 | `AWS_REGION` | AWS Region containing the backend secret | Empty |
+| `S3_IMAGE_BUCKET` | Private S3 bucket containing catalog images; required in production | Empty |
 | `PUBLIC_API_URL` | Browser-visible API URL for the Streamlit docs link | `http://localhost:8000` |
 | `GRAFANA_ADMIN_USER` | Grafana administrator username | `admin` |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana administrator password | `admin` (local only) |
@@ -182,7 +186,10 @@ the backend; direct Python runs load backend settings and `HF_TOKEN` from the
 project-root `.env`.
 
 For EC2 Compose, set `ENVIRONMENT=production`, `AWS_REGION`, and
-`AWS_SECRETS_MANAGER_SECRET_ID` as non-secret configuration. The backend
+`AWS_SECRETS_MANAGER_SECRET_ID` and `S3_IMAGE_BUCKET` as non-secret configuration.
+The backend reads catalog images from S3 in production and uses the local
+`data/raw/images` directory otherwise. Compose mounts the local directory
+read-only via `compose.override.yaml`. The backend
 does not read `.env` itself in production and fails startup if the secret
 ID, Region, or secret retrieval is unavailable. Existing deployments with
 no `ENVIRONMENT` set and a secret ID in the process environment continue
@@ -237,12 +244,16 @@ project root.
    docker build --target streamlit -t boots-k8s-streamlit:local .
    kind load docker-image --name boots-k8s --nodes boots-k8s-worker boots-k8s-backend:local boots-k8s-frontend:local boots-k8s-streamlit:local
    kubectl --kubeconfig $KubeConfig label node boots-k8s-worker boots-search.local/app-images=true
+   docker exec boots-k8s-worker mkdir -p /mnt/boots-catalog-images
+   docker cp .\data\raw\images\. boots-k8s-worker:/mnt/boots-catalog-images
    ```
 
    The application images are loaded only onto this worker to avoid copying
    the large backend image to all ten workers. The other workers can run Redis,
    Qdrant, and monitoring pods. The local-image pods cannot move to another
    worker unless that worker is also loaded with the images and labeled.
+   The last two commands copy the local catalog images to the kind worker,
+   where the backend mounts them read-only. Repeat the copy after adding images.
 
 4. Deploy and wait for the backend. The load-restrictor option lets Kustomize
    read the existing monitoring configuration from `monitoring/`.

@@ -3,6 +3,7 @@ import binascii
 import contextvars
 import hashlib
 import io
+import mimetypes
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -11,6 +12,7 @@ from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import Response
+from botocore.exceptions import ClientError
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from app import __version__, cache
 from app.agent.llm import LLMClient
@@ -18,6 +20,7 @@ from app.agent.prompts import PROMPT_VERSION
 from app.api.schemas import ResultItem, SearchRequest, SearchResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
+from app.core.image_storage import list_s3_images, read_image
 from app.agent.graph import BootSearchAgent
 from app.core.container import get_engine
 from app.core.models import Filters
@@ -114,7 +117,27 @@ app.router.lifespan_context = lifespan
 
 # ------------------------------------------------------------------ static files
 # Serves static files such as boot images from the specified directory.
-app.mount("/images", StaticFiles(directory=settings.raw_dir / "images"), name="images")
+def get_catalog_image(image_path: str):
+    path = f"images/{image_path}"
+    if not any(path == image.path for boot in state.agent.engine.catalog.values()
+               for image in boot.images):
+        raise HTTPException(404, "Image not found")
+    if settings.image_storage == "s3" and path not in list_s3_images(settings):
+        raise HTTPException(404, "Image not found")
+    try:
+        data = read_image(settings, path)
+    except ClientError as exc:
+        if exc.response.get("Error", {}).get("Code") in ("NoSuchKey", "404", "NotFound"):
+            raise HTTPException(404, "Image not found") from exc
+        raise
+    return Response(data, media_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
+
+
+if settings.image_storage == "local":
+    app.mount("/images", StaticFiles(directory=settings.raw_dir / "images", check_dir=False), name="images")
+else:
+    app.add_api_route("/images/{image_path:path}", get_catalog_image, methods=["GET"],
+                      include_in_schema=False)
 
 # ------------------------------------------------------------------ API router
 # Defines the API endpoints for the application.    

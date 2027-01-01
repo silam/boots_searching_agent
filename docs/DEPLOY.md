@@ -111,6 +111,7 @@ be used in production.
    ENVIRONMENT=production
    AWS_SECRETS_MANAGER_SECRET_ID=boots-search/production/backend
    AWS_REGION=us-east-1
+   S3_IMAGE_BUCKET=YOUR_BUCKET_NAME
    ```
 
    Replace both values for your setup. Remove backend credential values such
@@ -146,6 +147,81 @@ restarts. After rotating a value, restart or redeploy the backend to load it;
 this application's startup also rebuilds the Qdrant collections. Protect
 Docker, host and process access accordingly. The setup has not been validated
 against your AWS account; Secrets Manager and KMS usage may incur charges.
+
+## Catalog images in S3
+
+The backend uses local `data/raw/images` files in local mode, and a private
+S3 bucket in production. It reads image bytes into memory for indexing and
+serves catalog images through the existing `/images/` URLs; it does not write
+them to EC2 disk. Search uploads are processed in memory and are not uploaded
+to S3. Keep the bucket private: the EC2 role reads objects, and the backend's
+image URLs remain accessible to anyone who can reach the API.
+
+1. Create a private bucket in the configured `AWS_REGION`. From the project
+   root on the machine that already has the photos, use an AWS CLI identity
+   authorized to upload them (replace the bucket name):
+
+   ```powershell
+   aws s3 sync .\data\raw\images s3://YOUR_BUCKET_NAME/images/
+   ```
+
+   The object keys must match the paths in `data/raw/catalog.json`, for
+   example `images/BOOT-001/side_left.png`. The current catalog references
+   some files that are not in the local image folder. Missing files are
+   reported in backend warnings and skipped during indexing, as in local mode;
+   if none of the referenced files exist in S3, startup fails. Upload missing
+   or changed files before restarting the app: the object listing is cached
+   and the index is rebuilt on startup.
+
+2. Grant the EC2 instance role permission to list the image prefix and read
+   its objects. For example, replace the bucket name in this role policy:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "s3:ListBucket",
+         "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME",
+         "Condition": {"StringEquals": {"s3:prefix": "images/"}}
+       },
+       {
+         "Effect": "Allow",
+         "Action": "s3:GetObject",
+         "Resource": "arn:aws:s3:::YOUR_BUCKET_NAME/images/*"
+       }
+     ]
+   }
+   ```
+
+   Ensure bucket and any applicable VPC endpoint policies also allow access.
+   For SSE-KMS objects, grant `kms:Decrypt` and allow the role in the KMS key
+   policy. The instance must have network access to S3. No public bucket
+   access or AWS access keys in the container are needed. This is separate
+   from the Secrets Manager and CloudWatch permissions described above.
+
+3. Set `S3_IMAGE_BUCKET` and `AWS_REGION` in the EC2 project `.env` along with
+   `ENVIRONMENT=production` and the Secrets Manager configuration. Use
+   `COMPOSE_FILE=compose.yaml:compose.aws.yaml` on EC2, as in the deployment
+   workflow; this excludes the automatically loaded local bind-mount override.
+   Redeploy and check `/ready` and the backend logs.
+
+Catalog images are no longer tracked in new commits, and the backend Docker
+image and build context exclude them. Your existing local files remain in
+place; a fresh local checkout needs a copy. For example, with an AWS CLI
+identity that can list and read the bucket:
+
+```powershell
+aws s3 sync s3://YOUR_BUCKET_NAME/images/ .\data\raw\images
+docker compose up --build
+```
+
+Old Git history, existing clones, Docker images and build caches may still
+contain image data. Removing files from tracking does not erase those copies;
+review and clean them separately according to your retention requirements.
+Existing local changes to tracked images should be backed up before updating
+other checkouts, as Git may remove tracked working-tree files during checkout.
 
 ## 2. Create a deployment SSH key
 

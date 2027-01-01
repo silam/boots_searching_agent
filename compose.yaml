@@ -13,6 +13,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       AWS_SECRETS_MANAGER_SECRET_ID: ${AWS_SECRETS_MANAGER_SECRET_ID:-}
       AWS_REGION: ${AWS_REGION:-}
+      S3_IMAGE_BUCKET: ${S3_IMAGE_BUCKET:-}
     depends_on:
       redis:
         condition: service_healthy
